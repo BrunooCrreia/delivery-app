@@ -47,11 +47,19 @@ class RestauranteModel extends RestauranteEntity {
     );
   }
 
+  /// Lê o restaurante embutido no formato flat de VagaResponse
+  /// (restauranteId, restauranteNome, restauranteEndereco, ...). Os campos de
+  /// endereço são opcionais — só vêm depois da atualização da API descrita em
+  /// docs/PROMPT_API.md.
   factory RestauranteModel.fromFlatJson(Map<String, dynamic> json) {
     return RestauranteModel(
       id: json['restauranteId'],
       nome: json['restauranteNome'] ?? '',
-      endereco: '',
+      endereco: json['restauranteEndereco'] ?? '',
+      numero: json['restauranteNumero'],
+      bairro: json['restauranteBairro'],
+      cidade: json['restauranteCidade'],
+      estado: json['restauranteEstado'],
     );
   }
 

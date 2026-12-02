@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../utils/http_client.dart' show HttpClient;
+
 class AuthResult {
   final bool success;
   final String message;
@@ -41,13 +43,8 @@ class AuthResult {
 
 class AuthService {
   AuthService({String? baseUrl, http.Client? client})
-    : _baseUrl = baseUrl ?? _defaultBaseUrl,
+    : _baseUrl = baseUrl ?? HttpClient.defaultBaseUrl,
       _client = client ?? http.Client();
-
-  static const String _defaultBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://192.168.15.133:8080',
-  );
   static const String _loginPath = '/auth/login';
   static const String _registerPath = '/auth/register';
 
@@ -183,23 +180,9 @@ class AuthService {
       );
     }
 
-    if (statusCode == 400) {
-      return AuthResult.failure(
-        'Dados invalidos. Verifique as informacoes e tente novamente.',
-      );
-    }
-
-    if (statusCode == 401) {
-      return AuthResult.failure('E-mail ou senha incorretos.');
-    }
-
-    if (statusCode == 403) {
-      return AuthResult.failure('Acesso negado. Contate o administrador.');
-    }
-
-    if (statusCode == 409) {
-      return AuthResult.failure('E-mail ja cadastrado. Tente fazer login.');
-    }
+    // A API responde {"error": "..."} em português; prefere essa mensagem.
+    // Senha errada passou a vir como 400 (401 fica só para token).
+    final serverMsg = _mensagemDoServidor(body);
 
     if (statusCode >= 500) {
       return AuthResult.failure(
@@ -207,16 +190,33 @@ class AuthService {
       );
     }
 
-    try {
-      final data = jsonDecode(body) as Map<String, dynamic>;
-      final message =
-          data['message'] as String? ??
-          'Erro de autenticacao (${response.statusCode}).';
-      return AuthResult.failure(message);
-    } catch (_) {
-      return AuthResult.failure(
-        'Erro de autenticacao (${response.statusCode}).',
-      );
+    if (serverMsg != null) return AuthResult.failure(serverMsg);
+
+    switch (statusCode) {
+      case 400:
+        return AuthResult.failure(
+          'Dados invalidos. Verifique as informacoes e tente novamente.',
+        );
+      case 401:
+      case 404:
+        return AuthResult.failure('E-mail ou senha incorretos.');
+      case 403:
+        return AuthResult.failure('Acesso negado. Contate o administrador.');
+      case 409:
+        return AuthResult.failure('E-mail ja cadastrado. Tente fazer login.');
     }
+
+    return AuthResult.failure('Erro de autenticacao ($statusCode).');
+  }
+
+  String? _mensagemDoServidor(String body) {
+    try {
+      final data = jsonDecode(body);
+      if (data is Map) {
+        final msg = data['error'] ?? data['message'];
+        if (msg is String && msg.trim().isNotEmpty) return msg.trim();
+      }
+    } catch (_) {}
+    return null;
   }
 }

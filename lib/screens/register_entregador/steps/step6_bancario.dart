@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:projeto_perguntas/core/resources/app_strings.dart';
-import 'package:projeto_perguntas/screens/register_entregador/register_entregador_controller.dart';
-import 'package:projeto_perguntas/screens/widgets/register_field.dart';
-import 'package:projeto_perguntas/screens/widgets/register_section_title.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:transdelivery/core/resources/app_strings.dart';
+import 'package:transdelivery/screens/register_entregador/register_entregador_controller.dart';
+import 'package:transdelivery/screens/widgets/register_field.dart';
+import 'package:transdelivery/screens/widgets/register_section_title.dart';
 
 class Step6Bancario extends StatelessWidget {
   const Step6Bancario({super.key, required this.controller});

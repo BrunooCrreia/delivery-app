@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:projeto_perguntas/core/resources/app_strings.dart';
-import 'package:projeto_perguntas/screens/register_entregador/register_entregador_controller.dart';
-import 'package:projeto_perguntas/screens/widgets/register_error.dart';
-import 'package:projeto_perguntas/screens/widgets/register_field.dart';
-import 'package:projeto_perguntas/screens/widgets/register_section_title.dart';
-import 'package:projeto_perguntas/screens/widgets/termos_entregador_texto.dart';
+import 'package:transdelivery/core/resources/app_strings.dart';
+import 'package:transdelivery/screens/register_entregador/register_entregador_controller.dart';
+import 'package:transdelivery/screens/widgets/register_error.dart';
+import 'package:transdelivery/screens/widgets/register_field.dart';
+import 'package:transdelivery/screens/widgets/register_section_title.dart';
+import 'package:transdelivery/screens/widgets/termos_entregador_texto.dart';
 
 class Step7Operacional extends StatelessWidget {
   const Step7Operacional({super.key, required this.controller});
@@ -16,9 +16,8 @@ class Step7Operacional extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (context) => _TermosBottomSheet(
-        onLeuTudo: () => controller.setLeuTermos(true),
-      ),
+      builder: (context) =>
+          _TermosBottomSheet(onLeuTudo: () => controller.setLeuTermos(true)),
     );
   }
 
@@ -50,7 +49,7 @@ class Step7Operacional extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: controller.possuiMeiSelecionado,
+              initialValue: controller.possuiMeiSelecionado,
               decoration: InputDecoration(
                 labelText: AppStrings.possuiMei,
                 prefixIcon: const Icon(Icons.business_center_outlined),

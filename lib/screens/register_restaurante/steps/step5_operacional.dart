@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:projeto_perguntas/core/resources/app_strings.dart';
-import 'package:projeto_perguntas/screens/register_restaurante/register_restaurante_controller.dart';
-import 'package:projeto_perguntas/screens/widgets/register_error.dart';
-import 'package:projeto_perguntas/screens/widgets/register_section_title.dart';
+import 'package:transdelivery/core/resources/app_strings.dart';
+import 'package:transdelivery/screens/register_restaurante/register_restaurante_controller.dart';
+import 'package:transdelivery/screens/widgets/register_error.dart';
+import 'package:transdelivery/screens/widgets/register_section_title.dart';
 
 class Step5Operacional extends StatelessWidget {
   const Step5Operacional({super.key, required this.controller});
@@ -29,9 +29,9 @@ class Step5Operacional extends StatelessWidget {
           // ── Dias de funcionamento ──────────────────────────────────────────
           Text(
             AppStrings.diasFuncionamento,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -53,17 +53,16 @@ class Step5Operacional extends StatelessWidget {
           // ── Horário de funcionamento ───────────────────────────────────────
           Text(
             AppStrings.horarioFuncionamento,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () =>
-                      controller.selectHorarioAbertura(context),
+                  onPressed: () => controller.selectHorarioAbertura(context),
                   icon: const Icon(Icons.schedule_outlined, size: 18),
                   label: Text(
                     controller.horarioAbertura != null
@@ -86,8 +85,7 @@ class Step5Operacional extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () =>
-                      controller.selectHorarioFechamento(context),
+                  onPressed: () => controller.selectHorarioFechamento(context),
                   icon: const Icon(Icons.schedule_outlined, size: 18),
                   label: Text(
                     controller.horarioFechamento != null
@@ -117,13 +115,15 @@ class Step5Operacional extends StatelessWidget {
             children: [
               Text(
                 AppStrings.raioEntrega,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(20),
@@ -150,9 +150,9 @@ class Step5Operacional extends StatelessWidget {
           // ── Tipos de veículo aceitos ───────────────────────────────────────
           Text(
             AppStrings.veiculosAceitos,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -178,8 +178,7 @@ class Step5Operacional extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed:
-                      controller.isLoading ? null : controller.prevPage,
+                  onPressed: controller.isLoading ? null : controller.prevPage,
                   style: OutlinedButton.styleFrom(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),

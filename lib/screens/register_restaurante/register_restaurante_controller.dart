@@ -1,18 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:projeto_perguntas/core/resources/app_strings.dart';
-import 'package:projeto_perguntas/core/routes/app_routes.dart';
-import 'package:projeto_perguntas/screens/widgets/register_address_step.dart';
-import 'package:projeto_perguntas/services/auth_service.dart';
-import 'package:projeto_perguntas/utils/input_formatters.dart';
-import 'package:projeto_perguntas/services/auth_storage.dart';
-import 'package:projeto_perguntas/services/cep_service.dart';
+import 'package:transdelivery/core/resources/app_strings.dart';
+import 'package:transdelivery/core/routes/app_routes.dart';
+import 'package:transdelivery/screens/widgets/register_address_step.dart';
+import 'package:transdelivery/services/auth_service.dart';
+import 'package:transdelivery/utils/input_formatters.dart';
+import 'package:transdelivery/services/auth_storage.dart';
+import 'package:transdelivery/services/cep_service.dart';
 
 class RegisterRestauranteController extends ChangeNotifier
+    with AddressLocationMixin
     implements IAddressStepController {
   RegisterRestauranteController({CepService? cepService})
-      : _cepService = cepService ?? CepService();
+    : _cepService = cepService ?? CepService();
 
   final CepService _cepService;
 
@@ -75,6 +76,8 @@ class RegisterRestauranteController extends ChangeNotifier
   bool isCepLoading = false;
   @override
   bool highlightNumeroField = false;
+  @override
+  bool get locationRequired => true;
   Timer? _cepDebounce;
   String _lastFetchedCep = '';
   int _cepRequestId = 0;
@@ -89,7 +92,6 @@ class RegisterRestauranteController extends ChangeNotifier
   TimeOfDay? horarioFechamento;
   double raioEntregaKm = 5.0;
   Set<String> veiculosSelecionados = {};
-
 
   // ── General ──────────────────────────────────────────────────────────────
   bool isLoading = false;
@@ -191,11 +193,9 @@ class RegisterRestauranteController extends ChangeNotifier
       if (requestId != _cepRequestId) return;
       if (_isInvalidCepPayload(data)) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(AppStrings.cepInvalido),
-            ),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text(AppStrings.cepInvalido)));
         }
         _lastFetchedCep = '';
         return;
@@ -212,11 +212,9 @@ class RegisterRestauranteController extends ChangeNotifier
     } catch (_) {
       if (requestId != _cepRequestId) return;
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(AppStrings.erroBuscarCep),
-          ),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text(AppStrings.erroBuscarCep)));
       }
     } finally {
       if (requestId == _cepRequestId) {
@@ -275,15 +273,15 @@ class RegisterRestauranteController extends ChangeNotifier
 
   bool validateStep5(BuildContext context) {
     if (diasSelecionados.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppStrings.selecioneDias)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(AppStrings.selecioneDias)));
       return false;
     }
     if (horarioAbertura == null || horarioFechamento == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppStrings.informeHorario)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(AppStrings.informeHorario)));
       return false;
     }
     if (veiculosSelecionados.isEmpty) {
@@ -338,8 +336,8 @@ class RegisterRestauranteController extends ChangeNotifier
       'cidade': cidadeController.text.trim(),
       'estado': estadoController.text.trim(),
       'cep': _digitsOnly(cepController.text),
-      'latitude': 0.0,
-      'longitude': 0.0,
+      'latitude': latitude,
+      'longitude': longitude,
       // Step 5
       'diasFuncionamento': diasSelecionados.join(','),
       'horarioAbertura': _formatTimeOfDay(horarioAbertura),
@@ -355,7 +353,13 @@ class RegisterRestauranteController extends ChangeNotifier
     if (!result.success || !context.mounted) return;
 
     if (result.token != null && result.token!.isNotEmpty) {
-      await AuthStorage().saveToken(result.token!);
+      // Este fluxo só cadastra restaurantes — tipo é sempre RESTAURANTE,
+      // mesmo que a resposta do backend não traga o campo por algum motivo.
+      await AuthStorage().saveSession(
+        token: result.token!,
+        user: result.user,
+        tipoPadrao: 'RESTAURANTE',
+      );
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text(AppStrings.restauranteCadastrado)),

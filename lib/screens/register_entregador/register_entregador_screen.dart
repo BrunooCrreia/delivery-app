@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:projeto_perguntas/core/resources/app_strings.dart';
-import 'package:projeto_perguntas/screens/register_entregador/register_entregador_controller.dart';
-import 'package:projeto_perguntas/screens/register_entregador/steps/step1_conta.dart';
-import 'package:projeto_perguntas/screens/register_entregador/steps/step2_acesso.dart';
-import 'package:projeto_perguntas/screens/register_entregador/steps/step3_endereco.dart';
-import 'package:projeto_perguntas/screens/register_entregador/steps/step4_cnh.dart';
-import 'package:projeto_perguntas/screens/register_entregador/steps/step5_veiculo.dart';
-import 'package:projeto_perguntas/screens/register_entregador/steps/step6_bancario.dart';
-import 'package:projeto_perguntas/screens/register_entregador/steps/step7_operacional.dart';
-import 'package:projeto_perguntas/screens/widgets/register_progress_bar.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:transdelivery/core/resources/app_strings.dart';
+import 'package:transdelivery/screens/register_entregador/register_entregador_controller.dart';
+import 'package:transdelivery/screens/register_entregador/steps/step1_conta.dart';
+import 'package:transdelivery/screens/register_entregador/steps/step2_acesso.dart';
+import 'package:transdelivery/screens/register_entregador/steps/step3_endereco.dart';
+import 'package:transdelivery/screens/register_entregador/steps/step4_cnh.dart';
+import 'package:transdelivery/screens/register_entregador/steps/step5_veiculo.dart';
+import 'package:transdelivery/screens/register_entregador/steps/step6_bancario.dart';
+import 'package:transdelivery/screens/register_entregador/steps/step7_operacional.dart';
+import 'package:transdelivery/screens/widgets/register_progress_bar.dart';
 
 class RegisterEntregadorScreen extends StatefulWidget {
   const RegisterEntregadorScreen({super.key});

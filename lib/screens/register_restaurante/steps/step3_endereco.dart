@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:projeto_perguntas/core/resources/app_strings.dart';
-import 'package:projeto_perguntas/screens/register_restaurante/register_restaurante_controller.dart';
-import 'package:projeto_perguntas/screens/widgets/register_address_step.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:transdelivery/core/resources/app_strings.dart';
+import 'package:transdelivery/screens/register_restaurante/register_restaurante_controller.dart';
+import 'package:transdelivery/screens/widgets/register_address_step.dart';
 
 class Step3Endereco extends StatelessWidget {
   const Step3Endereco({super.key, required this.controller});

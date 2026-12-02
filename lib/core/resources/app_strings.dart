@@ -12,20 +12,14 @@ class AppStrings {
   static const tabAgendamentos = 'Agendamentos';
   static const tabSettings = 'Settings';
   static const obtendoLocalizacao = 'Obtendo sua localização...';
-  static const disponivel = 'Disponível';
-  static const indisponivel = 'Indisponível';
-  static const voceEstaDisponivel = 'Você está disponível';
-  static const voceEstaIndisponivel = 'Você está indisponível';
-  static const aguardandoSolicitacoes = 'Aguardando novas solicitações';
-  static const ativeParaReceberSolicitacoes = 'Ative para receber solicitações';
   static const verVagasDisponiveis = 'Ver vagas disponíveis';
   static const vagasDisponiveis = 'Vagas disponíveis';
   static const atualizar = 'Atualizar';
   static const nenhumaVagaDisponivel = 'Nenhuma vaga disponível no momento.';
-  static const agendamentosEmBreve = 'Agendamentos — em breve';
-  static const settingsEmBreve = 'Settings — em breve';
-  static const settingsModoClaro = 'Modo claro';
-  static const settingsModoDark = 'Modo escuro';
+  static const settingsTema = 'Tema';
+  static const settingsTemaSistema = 'Sistema';
+  static const settingsModoClaro = 'Claro';
+  static const settingsModoDark = 'Escuro';
   static const settingsAparencia = 'Aparência';
   static const settingsConta = 'Conta';
   static const settingsUsuario = 'Usuário';
@@ -35,7 +29,7 @@ class AppStrings {
   // ── Login Screen ─────────────────────────────────────────────────────────────
   static const bemVindo = 'Bem-vindo! Autenticacao realizada.';
   static const subtituloLogin =
-      'Acesse sua conta de motoboy e gerencie entregas com rapidez';
+      'Vagas de entregador em restaurantes perto de você';
   static const informeEmailOuTelefone = 'Informe e-mail ou telefone';
   static const informeSuaSenha = 'Informe sua senha';
   static const senhaMinCaracteres = 'A senha deve ter ao menos 6 caracteres';
@@ -50,6 +44,15 @@ class AppStrings {
   static const descricaoEntregador = 'Quero me candidatar a vagas de entrega.';
   static const descricaoRestaurante =
       'Quero cadastrar meu restaurante e publicar vagas.';
+
+  // ── Localização (cadastro) ────────────────────────────────────────────────────
+  static const localizacaoTituloObrigatoria = 'Localização do estabelecimento';
+  static const localizacaoTituloOpcional = 'Sua localização (opcional)';
+  static const localizacaoCapturada = 'Localização capturada';
+  static const localizacaoDica =
+      'Faça isso no local — é por ela que suas vagas aparecem no mapa.';
+  static const localizacaoObrigatoria =
+      'Toque em "Usar GPS" para registrar a localização do estabelecimento.';
 
   // ── CEP / Endereço ────────────────────────────────────────────────────────────
   static const buscandoCep = 'Buscando endereco pelo CEP...';
@@ -104,7 +107,8 @@ class AppStrings {
   static const invalido = 'Invalido';
 
   static const precisaAceitarTermos = 'Voce precisa aceitar os termos de uso.';
-  static const precisaLerTermos = 'Leia os termos até o final para habilitar esta opção.';
+  static const precisaLerTermos =
+      'Leia os termos até o final para habilitar esta opção.';
   static const roleParaLerTudo = 'Role até o final para continuar';
   static const confirmar = 'Confirmar';
   static const termosTitulo = 'Termo de Condições de Uso';

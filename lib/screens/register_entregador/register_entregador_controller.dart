@@ -1,15 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:projeto_perguntas/utils/input_formatters.dart';
-import 'package:projeto_perguntas/core/resources/app_strings.dart';
-import 'package:projeto_perguntas/core/routes/app_routes.dart';
-import 'package:projeto_perguntas/screens/widgets/register_address_step.dart';
-import 'package:projeto_perguntas/services/auth_service.dart';
-import 'package:projeto_perguntas/services/auth_storage.dart';
-import 'package:projeto_perguntas/services/cep_service.dart';
+import 'package:transdelivery/utils/input_formatters.dart';
+import 'package:transdelivery/core/resources/app_strings.dart';
+import 'package:transdelivery/core/routes/app_routes.dart';
+import 'package:transdelivery/screens/widgets/register_address_step.dart';
+import 'package:transdelivery/services/auth_service.dart';
+import 'package:transdelivery/services/auth_storage.dart';
+import 'package:transdelivery/services/cep_service.dart';
 
 class RegisterEntregadorController extends ChangeNotifier
+    with AddressLocationMixin
     implements IAddressStepController {
   RegisterEntregadorController({CepService? cepService})
     : _cepService = cepService ?? CepService();
@@ -95,6 +96,8 @@ class RegisterEntregadorController extends ChangeNotifier
   bool isCepLoading = false;
   @override
   bool highlightNumeroField = false;
+  @override
+  bool get locationRequired => false;
   String errorMessage = '';
   Timer? _cepDebounce;
   String _lastFetchedCep = '';
@@ -225,11 +228,10 @@ class RegisterEntregadorController extends ChangeNotifier
       if (requestId != _cepRequestId) return;
 
       if (_isInvalidCepPayload(data)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(AppStrings.cepInvalido),
-          ),
-        );
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text(AppStrings.cepInvalido)));
         _lastFetchedCep = '';
         return;
       }
@@ -248,13 +250,11 @@ class RegisterEntregadorController extends ChangeNotifier
       unawaited(_blinkNumeroField());
       notifyListeners();
     } catch (_) {
-      if (requestId != _cepRequestId) return;
+      if (requestId != _cepRequestId || !context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(AppStrings.erroBuscarCep),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(AppStrings.erroBuscarCep)));
     } finally {
       if (requestId == _cepRequestId) {
         isCepLoading = false;
@@ -292,7 +292,8 @@ class RegisterEntregadorController extends ChangeNotifier
       'cpfCnpj': cpfController.text.trim(),
       'dataNascimento': _formatBirthDateForApi(dataNascimentoController.text),
       'rg': rgController.text.trim(),
-      'nomeContatoEmergencia': nomeContatoEmergenciaController.text.trim().isEmpty
+      'nomeContatoEmergencia':
+          nomeContatoEmergenciaController.text.trim().isEmpty
           ? null
           : nomeContatoEmergenciaController.text.trim(),
       'telefoneEmergencia': telefoneEmergenciaController.text.trim().isEmpty
@@ -327,8 +328,8 @@ class RegisterEntregadorController extends ChangeNotifier
       'meiNomeEmpresa': possuiMeiSelecionado == 'Sim'
           ? meiNomeEmpresaController.text.trim()
           : null,
-      'latitude': 0.0,
-      'longitude': 0.0,
+      'latitude': latitude,
+      'longitude': longitude,
     });
 
     isLoading = false;
@@ -337,7 +338,13 @@ class RegisterEntregadorController extends ChangeNotifier
 
     if (!result.success || result.token == null || !context.mounted) return;
 
-    await AuthStorage().saveToken(result.token!);
+    // Este fluxo só cadastra entregadores — tipo é sempre MOTOBOY, mesmo
+    // que a resposta do backend não traga o campo por algum motivo.
+    await AuthStorage().saveSession(
+      token: result.token!,
+      user: result.user,
+      tipoPadrao: 'MOTOBOY',
+    );
     if (!context.mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(

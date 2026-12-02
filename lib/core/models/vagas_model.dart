@@ -13,6 +13,7 @@ class VagaModel extends VagaEntity {
     super.latitude,
     super.longitude,
     super.restaurante,
+    super.conflitoHorario,
   });
 
   factory VagaModel.fromJson(Map<String, dynamic> json) {
@@ -31,10 +32,13 @@ class VagaModel extends VagaEntity {
           ? (json['longitude'] as num).toDouble()
           : null,
       restaurante: json['restaurante'] != null
-          ? RestauranteModel.fromJson(json['restaurante'] as Map<String, dynamic>)
+          ? RestauranteModel.fromJson(
+              json['restaurante'] as Map<String, dynamic>,
+            )
           : (json['restauranteId'] != null
-              ? RestauranteModel.fromFlatJson(json)
-              : null),
+                ? RestauranteModel.fromFlatJson(json)
+                : null),
+      conflitoHorario: json['conflitoHorario'] == true,
     );
   }
 

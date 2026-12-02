@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:projeto_perguntas/core/routes/app_routes.dart';
-import 'package:projeto_perguntas/core/resources/app_strings.dart'
-    as app_strings;
+import 'package:transdelivery/core/routes/app_routes.dart';
+import 'package:transdelivery/core/resources/app_strings.dart' as app_strings;
 
 class RegisterTypeScreen extends StatelessWidget {
   const RegisterTypeScreen({super.key});

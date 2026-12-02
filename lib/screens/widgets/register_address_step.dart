@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:projeto_perguntas/core/resources/app_strings.dart';
-import 'package:projeto_perguntas/screens/widgets/register_field.dart';
-import 'package:projeto_perguntas/screens/widgets/register_section_title.dart';
+import 'package:transdelivery/core/resources/app_strings.dart';
+import 'package:transdelivery/screens/widgets/register_field.dart';
+import 'package:transdelivery/screens/widgets/register_section_title.dart';
+import 'package:transdelivery/services/location_service.dart';
 
 /// Interface que qualquer controller de endereço deve implementar.
 /// Permite que o widget compartilhado [RegisterAddressStep] funcione com
@@ -21,6 +22,44 @@ abstract class IAddressStepController {
   void onCepChanged(String value, BuildContext context);
   void prevPage();
   void nextPage(GlobalKey<FormState> formKey);
+
+  // ── Localização (GPS) ──────────────────────────────────────────────────
+  double? get latitude;
+  double? get longitude;
+  bool get isLocating;
+
+  /// Restaurante: obrigatório — as vagas herdam a localização do
+  /// restaurante e aparecem no mapa dos entregadores por ela.
+  /// Entregador: opcional.
+  bool get locationRequired;
+  Future<void> capturarLocalizacao(BuildContext context);
+}
+
+/// Implementação padrão da parte de GPS de [IAddressStepController].
+mixin AddressLocationMixin on ChangeNotifier {
+  double? latitude;
+  double? longitude;
+  bool isLocating = false;
+
+  bool get temLocalizacao => latitude != null && longitude != null;
+
+  Future<void> capturarLocalizacao(BuildContext context) async {
+    if (isLocating) return;
+    isLocating = true;
+    notifyListeners();
+    final resultado = await const LocationService().obterPosicaoAtual();
+    isLocating = false;
+    if (resultado.sucesso) {
+      latitude = resultado.posicao!.latitude;
+      longitude = resultado.posicao!.longitude;
+    }
+    notifyListeners();
+    if (!resultado.sucesso && context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(resultado.erro!)));
+    }
+  }
 }
 
 /// Tela de endereço reutilizável para qualquer fluxo de cadastro.
@@ -156,6 +195,10 @@ class RegisterAddressStep extends StatelessWidget {
               ],
               onChanged: (value) => controller.onCepChanged(value, context),
             ),
+            const SizedBox(height: 20),
+
+            // ── Localização (GPS) ────────────────────────────────────────────
+            _LocalizacaoCard(controller: controller),
             const SizedBox(height: 32),
 
             Row(
@@ -175,8 +218,19 @@ class RegisterAddressStep extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () =>
-                        controller.nextPage(controller.addressFormKey),
+                    onPressed: () {
+                      if (controller.locationRequired &&
+                          (controller.latitude == null ||
+                              controller.longitude == null)) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(AppStrings.localizacaoObrigatoria),
+                          ),
+                        );
+                        return;
+                      }
+                      controller.nextPage(controller.addressFormKey);
+                    },
                     style: ElevatedButton.styleFrom(
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
@@ -190,6 +244,75 @@ class RegisterAddressStep extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Card que captura as coordenadas do aparelho. Pro restaurante é a
+/// localização onde as vagas vão aparecer no mapa dos entregadores.
+class _LocalizacaoCard extends StatelessWidget {
+  const _LocalizacaoCard({required this.controller});
+
+  final IAddressStepController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final capturada =
+        controller.latitude != null && controller.longitude != null;
+    final cor = capturada
+        ? const Color(0xFF22C55E)
+        : theme.colorScheme.secondary;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: cor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: cor.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            capturada ? Icons.check_circle_outline : Icons.my_location,
+            color: cor,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  capturada
+                      ? AppStrings.localizacaoCapturada
+                      : (controller.locationRequired
+                            ? AppStrings.localizacaoTituloObrigatoria
+                            : AppStrings.localizacaoTituloOpcional),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  capturada
+                      ? '${controller.latitude!.toStringAsFixed(5)}, ${controller.longitude!.toStringAsFixed(5)}'
+                      : AppStrings.localizacaoDica,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          controller.isLocating
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : TextButton(
+                  onPressed: () => controller.capturarLocalizacao(context),
+                  child: Text(capturada ? 'Atualizar' : 'Usar GPS'),
+                ),
+        ],
       ),
     );
   }

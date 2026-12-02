@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:projeto_perguntas/core/resources/app_strings.dart';
-import 'package:projeto_perguntas/screens/register_restaurante/register_restaurante_controller.dart';
-import 'package:projeto_perguntas/screens/register_restaurante/steps/step1_conta.dart';
-import 'package:projeto_perguntas/screens/register_restaurante/steps/step2_restaurante.dart';
-import 'package:projeto_perguntas/screens/register_restaurante/steps/step3_responsavel.dart';
-import 'package:projeto_perguntas/screens/register_restaurante/steps/step3_endereco.dart';
-import 'package:projeto_perguntas/screens/register_restaurante/steps/step5_operacional.dart';
-import 'package:projeto_perguntas/screens/widgets/register_progress_bar.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:transdelivery/core/resources/app_strings.dart';
+import 'package:transdelivery/screens/register_restaurante/register_restaurante_controller.dart';
+import 'package:transdelivery/screens/register_restaurante/steps/step1_conta.dart';
+import 'package:transdelivery/screens/register_restaurante/steps/step2_restaurante.dart';
+import 'package:transdelivery/screens/register_restaurante/steps/step3_responsavel.dart';
+import 'package:transdelivery/screens/register_restaurante/steps/step3_endereco.dart';
+import 'package:transdelivery/screens/register_restaurante/steps/step5_operacional.dart';
+import 'package:transdelivery/screens/widgets/register_progress_bar.dart';
 
 class RegisterRestauranteScreen extends StatefulWidget {
   const RegisterRestauranteScreen({super.key});

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:projeto_perguntas/core/resources/app_strings.dart';
-import 'package:projeto_perguntas/screens/register_entregador/register_entregador_controller.dart';
-import 'package:projeto_perguntas/screens/widgets/register_field.dart';
-import 'package:projeto_perguntas/screens/widgets/register_section_title.dart';
+import 'package:transdelivery/core/resources/app_strings.dart';
+import 'package:transdelivery/screens/register_entregador/register_entregador_controller.dart';
+import 'package:transdelivery/screens/widgets/register_field.dart';
+import 'package:transdelivery/screens/widgets/register_section_title.dart';
 
 class Step5Veiculo extends StatelessWidget {
   const Step5Veiculo({super.key, required this.controller});
@@ -23,7 +23,7 @@ class Step5Veiculo extends StatelessWidget {
             const Text(AppStrings.etapaEntregador5),
             const SizedBox(height: 20),
             DropdownButtonFormField<String>(
-              value: controller.tipoVeiculoSelecionado,
+              initialValue: controller.tipoVeiculoSelecionado,
               decoration: InputDecoration(
                 labelText: AppStrings.tipoVeiculo,
                 prefixIcon: const Icon(Icons.two_wheeler_outlined),
@@ -88,7 +88,10 @@ class Step5Veiculo extends StatelessWidget {
                       if (value == null || value.trim().isEmpty) {
                         return AppStrings.informePlaca;
                       }
-                      final cleaned = value.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '');
+                      final cleaned = value.replaceAll(
+                        RegExp(r'[^a-zA-Z0-9]'),
+                        '',
+                      );
                       if (cleaned.length < 7) {
                         return AppStrings.placaInvalida;
                       }

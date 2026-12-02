@@ -32,4 +32,17 @@ class RestauranteEntity {
     this.aprovado = false,
     this.taxaEntrega = 0.0,
   });
+
+  /// "Rua X, 123 · Bairro · Cidade" ou vazio se não houver endereço.
+  String get enderecoResumido {
+    final rua = [
+      endereco,
+      numero,
+    ].where((p) => p != null && p.trim().isNotEmpty).join(', ');
+    return [
+      rua,
+      bairro,
+      cidade,
+    ].where((p) => p != null && p.trim().isNotEmpty).join(' · ');
+  }
 }
