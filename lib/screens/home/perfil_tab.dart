@@ -89,7 +89,7 @@ class _PerfilTabState extends State<_PerfilTab> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sair', style: TextStyle(color: Colors.red)),
+            child: const Text('Sair', style: TextStyle(color: AppColors.red)),
           ),
         ],
       ),
@@ -166,7 +166,6 @@ class _PerfilTabState extends State<_PerfilTab> {
 
   @override
   Widget build(BuildContext context) {
-    final themeNotifier = ThemeNotifierProvider.of(context);
     final topPadding = MediaQuery.of(context).padding.top;
     final navHeight = 64 + 12 + MediaQuery.of(context).padding.bottom;
 
@@ -190,12 +189,19 @@ class _PerfilTabState extends State<_PerfilTab> {
                     key: _headerKey,
                     width: double.infinity,
                     padding: EdgeInsets.fromLTRB(24, topPadding + 24, 24, 28),
-                    color: _navy,
+                    decoration: const BoxDecoration(
+                      color: AppColors.navy,
+                      border: Border(
+                        bottom: BorderSide(color: AppColors.cardBorder),
+                      ),
+                    ),
                     child: Column(
                       children: [
                         CircleAvatar(
                           radius: 44,
-                          backgroundColor: _orange.withValues(alpha: 0.2),
+                          backgroundColor: AppColors.blue.withValues(
+                            alpha: 0.2,
+                          ),
                           backgroundImage: isUrl
                               ? NetworkImage(_photoUrl!)
                               : null,
@@ -204,27 +210,22 @@ class _PerfilTabState extends State<_PerfilTab> {
                               : widget.isRestaurante
                               ? const Icon(
                                   Icons.storefront,
-                                  color: _orange,
+                                  color: AppColors.blue,
                                   size: 38,
                                 )
                               : Text(
                                   _initials(nome),
                                   style: const TextStyle(
-                                    color: _orange,
+                                    color: AppColors.blue,
                                     fontSize: 28,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
                         ),
                         const SizedBox(height: 14),
-                        Text(
+                        AppTitle(
                           nome,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.3,
-                          ),
+                          estilo: (t) => t.headlineSmall,
                           textAlign: TextAlign.center,
                         ),
                         if (_email != null) ...[
@@ -232,7 +233,7 @@ class _PerfilTabState extends State<_PerfilTab> {
                           Text(
                             _email!,
                             style: const TextStyle(
-                              color: Colors.white60,
+                              color: AppColors.muted,
                               fontSize: 13,
                             ),
                           ),
@@ -242,7 +243,7 @@ class _PerfilTabState extends State<_PerfilTab> {
                           label: widget.isRestaurante
                               ? 'Restaurante'
                               : 'Entregador',
-                          color: _green,
+                          color: AppColors.gold,
                         ),
                       ],
                     ),
@@ -271,7 +272,7 @@ class _PerfilTabState extends State<_PerfilTab> {
                                 padding: EdgeInsets.all(20),
                                 child: Center(
                                   child: CircularProgressIndicator(
-                                    color: _orange,
+                                    color: AppColors.blue,
                                   ),
                                 ),
                               )
@@ -280,23 +281,10 @@ class _PerfilTabState extends State<_PerfilTab> {
                                 padding: EdgeInsets.all(16),
                                 child: Text(
                                   'Não foi possível carregar seus dados agora.',
-                                  style: TextStyle(color: _textSecondary),
+                                  style: TextStyle(color: AppColors.muted),
                                 ),
                               )
                             : Column(children: _linhasDados()),
-                      ),
-
-                      const SizedBox(height: 24),
-                      const _SectionLabel('APARÊNCIA'),
-                      const SizedBox(height: 8),
-                      _SettingsCard(
-                        child: ListenableBuilder(
-                          listenable: themeNotifier,
-                          builder: (context, _) => _SeletorTema(
-                            modo: themeNotifier.themeMode,
-                            onChanged: themeNotifier.setThemeMode,
-                          ),
-                        ),
                       ),
 
                       const SizedBox(height: 24),
@@ -316,9 +304,9 @@ class _PerfilTabState extends State<_PerfilTab> {
                       _SettingsCard(
                         child: _SettingsTile(
                           icon: Icons.logout_outlined,
-                          iconColor: Colors.red.shade400,
+                          iconColor: AppColors.red,
                           title: 'Sair da conta',
-                          titleColor: Colors.red.shade600,
+                          titleColor: AppColors.red,
                           onTap: _handleLogout,
                         ),
                       ),
@@ -326,7 +314,10 @@ class _PerfilTabState extends State<_PerfilTab> {
                       const Center(
                         child: Text(
                           '${AppStrings.appNomeDisplay} · versão 1.0.0',
-                          style: TextStyle(color: _textSecondary, fontSize: 12),
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ],
@@ -395,17 +386,17 @@ class _PerfilTabState extends State<_PerfilTab> {
       widgets.add(
         ListTile(
           dense: true,
-          leading: Icon(icon, size: 20, color: _textSecondary),
+          leading: Icon(icon, size: 20, color: AppColors.muted),
           title: Text(
             label,
-            style: const TextStyle(fontSize: 12, color: _textSecondary),
+            style: const TextStyle(fontSize: 12, color: AppColors.muted),
           ),
           subtitle: Text(
             (valor == null || valor.isEmpty) ? 'Não informado' : valor,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: (valor == null || valor.isEmpty) ? _textSecondary : null,
+              color: (valor == null || valor.isEmpty) ? AppColors.muted : null,
             ),
           ),
         ),
@@ -503,7 +494,7 @@ class _EditarPerfilSheetState extends State<_EditarPerfilSheet> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Dados atualizados!'),
-          backgroundColor: _green,
+          backgroundColor: AppColors.green,
         ),
       );
     } on TokenException catch (e) {
@@ -525,7 +516,6 @@ class _EditarPerfilSheetState extends State<_EditarPerfilSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -535,7 +525,7 @@ class _EditarPerfilSheetState extends State<_EditarPerfilSheet> {
           maxHeight: MediaQuery.of(context).size.height * 0.9,
         ),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E2540) : Colors.white,
+          color: AppColors.card,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         padding: EdgeInsets.fromLTRB(
@@ -559,34 +549,37 @@ class _EditarPerfilSheetState extends State<_EditarPerfilSheet> {
                 ),
                 const SizedBox(height: 16),
                 for (final (chave, label) in _campos) ...[
-                  TextFormField(
-                    controller: _ctrls[chave],
-                    decoration: InputDecoration(labelText: label),
-                    keyboardType: chave == 'telefone'
-                        ? TextInputType.phone
-                        : TextInputType.text,
-                    textCapitalization: chave == 'placa'
-                        ? TextCapitalization.characters
-                        : TextCapitalization.sentences,
-                    validator: chave == 'nome'
-                        ? (v) => (v == null || v.trim().isEmpty)
-                              ? 'Informe o nome'
-                              : null
-                        : null,
+                  AppField(
+                    label: label,
+                    child: TextFormField(
+                      controller: _ctrls[chave],
+                      keyboardType: chave == 'telefone'
+                          ? TextInputType.phone
+                          : TextInputType.text,
+                      textCapitalization: chave == 'placa'
+                          ? TextCapitalization.characters
+                          : TextCapitalization.sentences,
+                      validator: chave == 'nome'
+                          ? (v) => (v == null || v.trim().isEmpty)
+                                ? 'Informe o nome'
+                                : null
+                          : null,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   if (chave == 'telefone' && !widget.isRestaurante) ...[
-                    DropdownButtonFormField<String>(
-                      initialValue: _tipoVeiculo,
-                      decoration: const InputDecoration(
-                        labelText: 'Tipo de veículo',
+                    AppField(
+                      label: 'Tipo de veículo',
+                      child: DropdownButtonFormField<String>(
+                        initialValue: _tipoVeiculo,
+                        decoration: const InputDecoration(),
+                        items: _veiculos
+                            .map(
+                              (v) => DropdownMenuItem(value: v, child: Text(v)),
+                            )
+                            .toList(),
+                        onChanged: (v) => setState(() => _tipoVeiculo = v),
                       ),
-                      items: _veiculos
-                          .map(
-                            (v) => DropdownMenuItem(value: v, child: Text(v)),
-                          )
-                          .toList(),
-                      onChanged: (v) => setState(() => _tipoVeiculo = v),
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -609,86 +602,13 @@ class _EditarPerfilSheetState extends State<_EditarPerfilSheet> {
                   onPressed: _salvando ? null : () => Navigator.pop(context),
                   child: const Text(
                     'Cancelar',
-                    style: TextStyle(color: _textSecondary),
+                    style: TextStyle(color: AppColors.muted),
                   ),
                 ),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Tema do app: Sistema (segue o aparelho) · Claro · Escuro.
-class _SeletorTema extends StatelessWidget {
-  const _SeletorTema({required this.modo, required this.onChanged});
-
-  final ThemeMode modo;
-  final ValueChanged<ThemeMode> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.palette_outlined,
-                size: 22,
-                color: isDark ? Colors.white70 : _navy,
-              ),
-              const SizedBox(width: 16),
-              const Text(
-                AppStrings.settingsTema,
-                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<ThemeMode>(
-              segments: const [
-                ButtonSegment(
-                  value: ThemeMode.system,
-                  icon: Icon(Icons.brightness_auto_outlined, size: 18),
-                  label: Text(AppStrings.settingsTemaSistema),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.light,
-                  icon: Icon(Icons.light_mode_outlined, size: 18),
-                  label: Text(AppStrings.settingsModoClaro),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.dark,
-                  icon: Icon(Icons.dark_mode_outlined, size: 18),
-                  label: Text(AppStrings.settingsModoDark),
-                ),
-              ],
-              selected: {modo},
-              onSelectionChanged: (s) => onChanged(s.first),
-              showSelectedIcon: false,
-              style: SegmentedButton.styleFrom(
-                selectedBackgroundColor: _orange,
-                selectedForegroundColor: Colors.white,
-                foregroundColor: isDark ? Colors.white70 : _navy,
-                side: BorderSide(
-                  color: isDark
-                      ? const Color(0xFF2A3050)
-                      : const Color(0xFFE0E5F5),
-                ),
-                visualDensity: VisualDensity.compact,
-                textStyle: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

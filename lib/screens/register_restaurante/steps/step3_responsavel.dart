@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:transdelivery/theme/app_widgets.dart';
 import 'package:transdelivery/core/resources/app_strings.dart';
 import 'package:transdelivery/screens/register_restaurante/register_restaurante_controller.dart';
 import 'package:transdelivery/screens/widgets/register_field.dart';
@@ -48,25 +49,24 @@ class Step3Responsavel extends StatelessWidget {
               },
             ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: controller.cargoSelecionado,
-              decoration: InputDecoration(
-                labelText: AppStrings.cargoResponsavel,
-                prefixIcon: const Icon(Icons.work_outline),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+            AppField(
+              label: AppStrings.cargoResponsavel,
+              child: DropdownButtonFormField<String>(
+                initialValue: controller.cargoSelecionado,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.work_outline),
                 ),
+                items: controller.cargos
+                    .map(
+                      (cargo) =>
+                          DropdownMenuItem(value: cargo, child: Text(cargo)),
+                    )
+                    .toList(),
+                onChanged: controller.setCargo,
+                validator: (_) => controller.cargoSelecionado == null
+                    ? AppStrings.informeCargo
+                    : null,
               ),
-              items: controller.cargos
-                  .map(
-                    (cargo) =>
-                        DropdownMenuItem(value: cargo, child: Text(cargo)),
-                  )
-                  .toList(),
-              onChanged: controller.setCargo,
-              validator: (_) => controller.cargoSelecionado == null
-                  ? AppStrings.informeCargo
-                  : null,
             ),
             const SizedBox(height: 32),
             Row(
@@ -74,12 +74,6 @@ class Step3Responsavel extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: controller.prevPage,
-                    style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
                     child: const Text(AppStrings.voltar),
                   ),
                 ),
@@ -87,12 +81,6 @@ class Step3Responsavel extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () => controller.nextPage(controller.formKey3),
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
                     child: const Text(AppStrings.proximo),
                   ),
                 ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:transdelivery/theme/app_colors.dart';
 
 class RegisterProgressBar extends StatelessWidget {
   final int currentPage;
@@ -14,7 +15,7 @@ class RegisterProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return LinearProgressIndicator(
       value: (currentPage + 1) / totalPages,
-      backgroundColor: Colors.grey.shade200,
+      backgroundColor: AppColors.navy,
       valueColor: AlwaysStoppedAnimation<Color>(
         Theme.of(context).colorScheme.primary,
       ),

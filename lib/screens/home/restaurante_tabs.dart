@@ -9,7 +9,7 @@ class _AprovacaoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return const _AvisoBox(
       icon: Icons.hourglass_top_outlined,
-      cor: Color(0xFFF59E0B),
+      cor: AppColors.gold,
       texto:
           'Seu cadastro está em análise. Assim que for aprovado você poderá '
           'publicar vagas para os entregadores.',
@@ -110,9 +110,11 @@ class _RestauranteInicioTabState extends State<_RestauranteInicioTab> {
         Expanded(
           child: RefreshIndicator(
             onRefresh: _load,
-            color: _orange,
+            color: AppColors.blue,
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: _orange))
+                ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.blue),
+                  )
                 : _erro != null
                 ? _EstadoErro(mensagem: _erro!, onRetry: _load)
                 : _buildPainel(navHeight),
@@ -160,7 +162,7 @@ class _RestauranteInicioTabState extends State<_RestauranteInicioTab> {
             Expanded(
               child: _StatCard(
                 icon: Icons.campaign_outlined,
-                cor: _orange,
+                cor: AppColors.blue,
                 titulo: 'Vagas abertas',
                 valor: '${abertas.length}',
                 detalhe: 'aguardando entregador',
@@ -171,7 +173,7 @@ class _RestauranteInicioTabState extends State<_RestauranteInicioTab> {
             Expanded(
               child: _StatCard(
                 icon: Icons.groups_outlined,
-                cor: _green,
+                cor: AppColors.green,
                 titulo: 'Preenchidas',
                 valor: '${preenchidas.length}',
                 detalhe: 'com entregador',
@@ -186,7 +188,7 @@ class _RestauranteInicioTabState extends State<_RestauranteInicioTab> {
             Expanded(
               child: _StatCard(
                 icon: Icons.today_outlined,
-                cor: _navyChip,
+                cor: AppColors.cyan,
                 titulo: 'Turnos hoje',
                 valor: '${hoje.length}',
               ),
@@ -195,7 +197,7 @@ class _RestauranteInicioTabState extends State<_RestauranteInicioTab> {
             Expanded(
               child: _StatCard(
                 icon: Icons.payments_outlined,
-                cor: _navyChip,
+                cor: AppColors.cyan,
                 titulo: 'Custo (7 dias)',
                 valor: Fmt.moeda(custoSemana),
                 detalhe: 'turnos preenchidos',
@@ -208,7 +210,7 @@ class _RestauranteInicioTabState extends State<_RestauranteInicioTab> {
           const SizedBox(height: 20),
           _AvisoBox(
             icon: Icons.warning_amber_rounded,
-            cor: const Color(0xFFF59E0B),
+            cor: AppColors.gold,
             texto: urgentes.length == 1
                 ? '1 vaga começa nas próximas 24h e ainda não tem entregador. '
                       'Considere aumentar o valor.'
@@ -248,7 +250,7 @@ class _RestauranteInicioTabState extends State<_RestauranteInicioTab> {
               'Nenhum turno programado. Publique uma vaga para encontrar '
               'entregadores.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: _textSecondary),
+              style: TextStyle(color: AppColors.muted),
             ),
           )
         else
@@ -361,7 +363,7 @@ class _EscalaTabState extends State<_EscalaTab> {
         Expanded(
           child: RefreshIndicator(
             onRefresh: _load,
-            color: _orange,
+            color: AppColors.blue,
             child: _buildContent(navHeight),
           ),
         ),
@@ -371,7 +373,9 @@ class _EscalaTabState extends State<_EscalaTab> {
 
   Widget _buildContent(double navHeight) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: _orange));
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.blue),
+      );
     }
     if (_erro != null) {
       return _EstadoErro(mensagem: _erro!, onRetry: _load);
@@ -403,7 +407,7 @@ class _EscalaTabState extends State<_EscalaTab> {
             Expanded(
               child: _StatCard(
                 icon: Icons.event_available,
-                cor: _green,
+                cor: AppColors.green,
                 titulo: 'Próximos turnos',
                 valor: '${grupos.proximos.length}',
               ),
@@ -412,7 +416,7 @@ class _EscalaTabState extends State<_EscalaTab> {
             Expanded(
               child: _StatCard(
                 icon: Icons.payments_outlined,
-                cor: _orange,
+                cor: AppColors.blue,
                 titulo: 'A pagar',
                 valor: Fmt.moeda(grupos.valorProximos),
               ),

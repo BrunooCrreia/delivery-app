@@ -74,12 +74,6 @@ class Step5Operacional extends StatelessWidget {
                           : colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -95,12 +89,6 @@ class Step5Operacional extends StatelessWidget {
                       color: controller.horarioFechamento != null
                           ? colorScheme.onSurface
                           : colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                 ),
@@ -179,12 +167,6 @@ class Step5Operacional extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: controller.isLoading ? null : controller.prevPage,
-                  style: OutlinedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
                   child: const Text(AppStrings.voltar),
                 ),
               ),
@@ -194,12 +176,6 @@ class Step5Operacional extends StatelessWidget {
                   onPressed: controller.isLoading
                       ? null
                       : () => controller.nextStep5(context),
-                  style: ElevatedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
                   child: controller.isLoading
                       ? const SizedBox(
                           height: 24,

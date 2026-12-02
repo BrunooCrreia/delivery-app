@@ -1,3 +1,4 @@
+import 'package:transdelivery/theme/app_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:transdelivery/core/resources/app_strings.dart';
 import 'package:transdelivery/screens/register_entregador/register_entregador_controller.dart';
@@ -48,22 +49,21 @@ class Step7Operacional extends StatelessWidget {
               textInputAction: TextInputAction.done,
             ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: controller.possuiMeiSelecionado,
-              decoration: InputDecoration(
-                labelText: AppStrings.possuiMei,
-                prefixIcon: const Icon(Icons.business_center_outlined),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+            AppField(
+              label: AppStrings.possuiMei,
+              child: DropdownButtonFormField<String>(
+                initialValue: controller.possuiMeiSelecionado,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.business_center_outlined),
                 ),
+                items: controller.opcoesPossuiMei
+                    .map(
+                      (opcao) =>
+                          DropdownMenuItem(value: opcao, child: Text(opcao)),
+                    )
+                    .toList(),
+                onChanged: controller.setPossuiMei,
               ),
-              items: controller.opcoesPossuiMei
-                  .map(
-                    (opcao) =>
-                        DropdownMenuItem(value: opcao, child: Text(opcao)),
-                  )
-                  .toList(),
-              onChanged: controller.setPossuiMei,
             ),
             if (controller.possuiMeiSelecionado == 'Sim') ...[
               const SizedBox(height: 16),
@@ -146,12 +146,6 @@ class Step7Operacional extends StatelessWidget {
                     onPressed: controller.isLoading
                         ? null
                         : controller.prevPage,
-                    style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
                     child: const Text(AppStrings.voltar),
                   ),
                 ),
@@ -161,12 +155,6 @@ class Step7Operacional extends StatelessWidget {
                     onPressed: controller.isLoading
                         ? null
                         : () => controller.handleRegister(context),
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
                     child: controller.isLoading
                         ? const SizedBox(
                             width: 20,
@@ -241,12 +229,6 @@ class _TermosBottomSheetState extends State<_TermosBottomSheet> {
                 onPressed: _chegouAoFinal
                     ? () => Navigator.of(context).pop()
                     : null,
-                style: ElevatedButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
                 child: Text(
                   _chegouAoFinal
                       ? AppStrings.confirmar

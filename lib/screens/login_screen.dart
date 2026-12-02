@@ -6,12 +6,9 @@ import 'package:transdelivery/core/resources/app_strings.dart';
 import 'package:transdelivery/services/auth_service.dart';
 import 'package:transdelivery/services/auth_storage.dart';
 import 'package:transdelivery/core/routes/app_routes.dart';
-
-// ─── Paleta de marca ─────────────────────────────────────────────────────────
-const _navy = Color(0xFF0D1B3E);
-const _navyLight = Color(0xFF1A2D52);
-const _orange = Color(0xFFFF6B35);
-const _textSecondary = Color(0xFF6B7A9E);
+import 'package:transdelivery/theme/app_colors.dart';
+import 'package:transdelivery/theme/app_theme.dart';
+import 'package:transdelivery/theme/app_widgets.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -104,24 +101,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          // ── Fundo com gradiente e formas decorativas ──
-          // (azul-marinho: hora/bateria em branco)
-          AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemBars.sobreEscuro,
-            child: _LoginBackground(),
-          ),
-
-          // ── Conteúdo ──
-          SafeArea(
+    return AppBackground(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemBars.sobreEscuro,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 24,
-                ),
+                padding: const EdgeInsets.all(24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
                   child: Column(
@@ -132,38 +120,20 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 32),
 
                       // ── Card do formulário ──
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(28),
-                          boxShadow: [
-                            BoxShadow(
-                              color: _navy.withValues(alpha: 0.18),
-                              blurRadius: 40,
-                              offset: const Offset(0, 16),
-                            ),
-                          ],
-                        ),
+                      AppCard(
+                        radius: 20,
                         padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
-                              'Acesse sua conta',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: _navy,
-                                letterSpacing: -0.4,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            const Text(
+                            const Eyebrow('Área do parceiro'),
+                            const SizedBox(height: 8),
+                            const AppTitle('Acesse sua conta'),
+                            const SizedBox(height: 6),
+                            Text(
                               'Entre para ver vagas disponíveis',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: _textSecondary,
-                              ),
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: AppColors.muted),
                             ),
 
                             if (_errorMessage.isNotEmpty) ...[
@@ -175,64 +145,69 @@ class _LoginScreenState extends State<LoginScreen> {
                             Form(
                               key: _formKey,
                               child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  // E-mail
-                                  TextFormField(
-                                    controller: _identifierController,
-                                    keyboardType: TextInputType.emailAddress,
-                                    textInputAction: TextInputAction.next,
-                                    decoration: const InputDecoration(
-                                      labelText: AppStrings.email,
-                                      prefixIcon: Icon(Icons.mail_outline),
+                                  AppField(
+                                    label: AppStrings.email,
+                                    child: TextFormField(
+                                      controller: _identifierController,
+                                      keyboardType: TextInputType.emailAddress,
+                                      textInputAction: TextInputAction.next,
+                                      decoration: const InputDecoration(
+                                        hintText: 'voce@email.com',
+                                        prefixIcon: Icon(Icons.mail_outline),
+                                      ),
+                                      validator: (value) {
+                                        if (value == null ||
+                                            value.trim().isEmpty) {
+                                          return AppStrings
+                                              .informeEmailOuTelefone;
+                                        }
+                                        return null;
+                                      },
                                     ),
-                                    validator: (value) {
-                                      if (value == null ||
-                                          value.trim().isEmpty) {
-                                        return AppStrings
-                                            .informeEmailOuTelefone;
-                                      }
-                                      return null;
-                                    },
                                   ),
                                   const SizedBox(height: 14),
 
-                                  // Senha
-                                  TextFormField(
-                                    controller: _passwordController,
-                                    obscureText: _obscurePassword,
-                                    textInputAction: TextInputAction.done,
-                                    onFieldSubmitted: (_) => _handleLogin(),
-                                    decoration: InputDecoration(
-                                      labelText: AppStrings.senha,
-                                      prefixIcon: const Icon(
-                                        Icons.lock_outline,
-                                      ),
-                                      suffixIcon: IconButton(
-                                        icon: Icon(
-                                          _obscurePassword
-                                              ? Icons.visibility_outlined
-                                              : Icons.visibility_off_outlined,
-                                          size: 20,
-                                          color: _textSecondary,
+                                  AppField(
+                                    label: AppStrings.senha,
+                                    child: TextFormField(
+                                      controller: _passwordController,
+                                      obscureText: _obscurePassword,
+                                      textInputAction: TextInputAction.done,
+                                      onFieldSubmitted: (_) => _handleLogin(),
+                                      decoration: InputDecoration(
+                                        hintText: '••••••',
+                                        prefixIcon: const Icon(
+                                          Icons.lock_outline,
                                         ),
-                                        onPressed: () => setState(
-                                          () => _obscurePassword =
-                                              !_obscurePassword,
+                                        suffixIcon: IconButton(
+                                          icon: Icon(
+                                            _obscurePassword
+                                                ? Icons.visibility_outlined
+                                                : Icons.visibility_off_outlined,
+                                            size: 20,
+                                          ),
+                                          onPressed: () => setState(
+                                            () => _obscurePassword =
+                                                !_obscurePassword,
+                                          ),
                                         ),
                                       ),
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty) {
+                                          return AppStrings.informeSuaSenha;
+                                        }
+                                        if (value.length < 6) {
+                                          return AppStrings.senhaMinCaracteres;
+                                        }
+                                        return null;
+                                      },
                                     ),
-                                    validator: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return AppStrings.informeSuaSenha;
-                                      }
-                                      if (value.length < 6) {
-                                        return AppStrings.senhaMinCaracteres;
-                                      }
-                                      return null;
-                                    },
                                   ),
 
                                   // Lembrar + esqueci
+                                  const SizedBox(height: 8),
                                   Row(
                                     children: [
                                       Transform.scale(
@@ -250,10 +225,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                         AppStrings.lembrarSenha,
                                         style: TextStyle(
                                           fontSize: 13,
-                                          color: _textSecondary,
+                                          color: AppColors.muted,
                                         ),
                                       ),
                                       const Spacer(),
+                                      // Link: ciano, como no site.
                                       TextButton(
                                         onPressed: () =>
                                             ScaffoldMessenger.of(
@@ -266,56 +242,28 @@ class _LoginScreenState extends State<LoginScreen> {
                                                 ),
                                               ),
                                             ),
-                                        style: TextButton.styleFrom(
-                                          padding: EdgeInsets.zero,
-                                          minimumSize: Size.zero,
-                                          tapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                        ),
+                                        style: _estiloLink,
                                         child: const Text(
                                           AppStrings.esqueciSenha,
-                                          style: TextStyle(fontSize: 13),
                                         ),
                                       ),
                                     ],
                                   ),
                                   const SizedBox(height: 16),
 
-                                  // Botão entrar
-                                  SizedBox(
-                                    width: double.infinity,
-                                    height: 52,
-                                    child: ElevatedButton(
-                                      onPressed: _isLoading
-                                          ? null
-                                          : _handleLogin,
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: _orange,
-                                        foregroundColor: Colors.white,
-                                        disabledBackgroundColor: _orange
-                                            .withValues(alpha: 0.5),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            14,
-                                          ),
-                                        ),
-                                        elevation: 0,
-                                        textStyle: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      child: _isLoading
-                                          ? const SizedBox(
-                                              height: 22,
-                                              width: 22,
-                                              child: CircularProgressIndicator(
-                                                color: Colors.white,
-                                                strokeWidth: 2.5,
-                                              ),
-                                            )
-                                          : const Text(AppStrings.entrar),
-                                    ),
+                                  // Botão entrar (primário do tema)
+                                  ElevatedButton(
+                                    onPressed: _isLoading ? null : _handleLogin,
+                                    child: _isLoading
+                                        ? const SizedBox(
+                                            height: 20,
+                                            width: 20,
+                                            child: CircularProgressIndicator(
+                                              color: Colors.white,
+                                              strokeWidth: 2.5,
+                                            ),
+                                          )
+                                        : const Text(AppStrings.entrar),
                                   ),
                                 ],
                               ),
@@ -332,7 +280,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           const Text(
                             AppStrings.naoTemConta,
                             style: TextStyle(
-                              color: Colors.white70,
+                              color: AppColors.muted,
                               fontSize: 14,
                             ),
                           ),
@@ -340,21 +288,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             onPressed: () => Navigator.of(
                               context,
                             ).pushNamed(AppRoutes.registerType),
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                              ),
-                            ),
-                            child: const Text(
-                              AppStrings.criarConta,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                                decoration: TextDecoration.underline,
-                                decorationColor: Colors.white,
-                              ),
-                            ),
+                            style: _estiloLink,
+                            child: const Text(AppStrings.criarConta),
                           ),
                         ],
                       ),
@@ -364,59 +299,22 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-// ─── Fundo decorativo ─────────────────────────────────────────────────────────
-
-class _LoginBackground extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        // Gradiente base
-        Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [_navy, _navyLight],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-        ),
-        // Círculo decorativo superior direito
-        Positioned(
-          top: -80,
-          right: -80,
-          child: Container(
-            width: 280,
-            height: 280,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: _orange.withValues(alpha: 0.1),
-            ),
-          ),
-        ),
-        // Círculo decorativo inferior esquerdo
-        Positioned(
-          bottom: -100,
-          left: -60,
-          child: Container(
-            width: 320,
-            height: 320,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.04),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
+/// Links de texto (ciano, sem padding de botão).
+final ButtonStyle _estiloLink = AppButtonStyles.ghost.copyWith(
+  foregroundColor: const WidgetStatePropertyAll(AppColors.cyan),
+  padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 6)),
+  minimumSize: const WidgetStatePropertyAll(Size.zero),
+  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  textStyle: const WidgetStatePropertyAll(
+    TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+  ),
+);
 
 // ─── Header (logo + nome) ─────────────────────────────────────────────────────
 
@@ -425,47 +323,18 @@ class _LoginHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return const Column(
       children: [
-        // Logo container
-        Container(
-          width: 80,
-          height: 80,
-          decoration: BoxDecoration(
-            color: _orange,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: _orange.withValues(alpha: 0.4),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: const Icon(
-            Icons.directions_bike_outlined,
-            size: 40,
-            color: Colors.white,
-          ),
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'TransDelivery',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
-          ),
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'Vagas de entrega na palma da mão',
-          style: TextStyle(color: Colors.white60, fontSize: 13),
-        ),
+        AppIconBlock(Icons.directions_bike_outlined, size: 72),
+        SizedBox(height: 18),
+        AppTitle('TransDelivery', estilo: _tituloGrande),
+        SizedBox(height: 8),
+        Eyebrow('Vagas de entrega na palma da mão'),
       ],
     );
   }
+
+  static TextStyle? _tituloGrande(TextTheme t) => t.displaySmall;
 }
 
 // ─── Banner de erro ───────────────────────────────────────────────────────────
@@ -479,22 +348,22 @@ class _ErrorBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: Colors.red.shade50,
+        color: AppColors.red.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.red.shade200),
+        border: Border.all(color: AppColors.red.withValues(alpha: 0.6)),
       ),
       child: Row(
         children: [
-          Icon(
+          const Icon(
             Icons.error_outline_rounded,
-            color: Colors.red.shade500,
+            color: AppColors.red,
             size: 20,
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: TextStyle(color: Colors.red.shade700, fontSize: 13),
+              style: const TextStyle(color: AppColors.red, fontSize: 13),
             ),
           ),
         ],

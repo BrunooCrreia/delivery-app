@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:transdelivery/theme/app_widgets.dart';
 import 'package:transdelivery/core/resources/app_strings.dart';
 import 'package:transdelivery/screens/register_restaurante/register_restaurante_controller.dart';
 import 'package:transdelivery/screens/widgets/register_field.dart';
@@ -48,24 +49,24 @@ class Step2Restaurante extends StatelessWidget {
               },
             ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: controller.tipoNegocioSelecionado,
-              decoration: InputDecoration(
-                labelText: AppStrings.tipoNegocio,
-                prefixIcon: const Icon(Icons.category_outlined),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+            AppField(
+              label: AppStrings.tipoNegocio,
+              child: DropdownButtonFormField<String>(
+                initialValue: controller.tipoNegocioSelecionado,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.category_outlined),
                 ),
+                items: controller.tiposNegocio
+                    .map(
+                      (tipo) =>
+                          DropdownMenuItem(value: tipo, child: Text(tipo)),
+                    )
+                    .toList(),
+                onChanged: controller.setTipoNegocio,
+                validator: (_) => controller.tipoNegocioSelecionado == null
+                    ? AppStrings.informeTipoNegocio
+                    : null,
               ),
-              items: controller.tiposNegocio
-                  .map(
-                    (tipo) => DropdownMenuItem(value: tipo, child: Text(tipo)),
-                  )
-                  .toList(),
-              onChanged: controller.setTipoNegocio,
-              validator: (_) => controller.tipoNegocioSelecionado == null
-                  ? AppStrings.informeTipoNegocio
-                  : null,
             ),
             const SizedBox(height: 16),
             RegisterField(
@@ -92,12 +93,6 @@ class Step2Restaurante extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: controller.prevPage,
-                    style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
                     child: const Text(AppStrings.voltar),
                   ),
                 ),
@@ -105,12 +100,6 @@ class Step2Restaurante extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () => controller.nextPage(controller.formKey2),
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
                     child: const Text(AppStrings.proximo),
                   ),
                 ),

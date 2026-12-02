@@ -146,7 +146,7 @@ class _GrupoPin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final livre = grupo.temLivre;
-    final cor = livre ? _orange : const Color(0xFF9AA3B8);
+    final cor = livre ? AppColors.blue : AppColors.muted;
     final qtd = grupo.pontos.length;
 
     return GestureDetector(
@@ -157,8 +157,9 @@ class _GrupoPin extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.card,
               borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.cardBorder),
               boxShadow: const [
                 BoxShadow(
                   color: Colors.black26,
@@ -170,7 +171,7 @@ class _GrupoPin extends StatelessWidget {
             child: Text(
               'até ${Fmt.moedaCurta(grupo.maiorValor)}',
               style: TextStyle(
-                color: livre ? _navy : _textSecondary,
+                color: livre ? AppColors.text : AppColors.muted,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.2,
@@ -234,10 +235,9 @@ class _GrupoSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E2540) : Colors.white,
+        color: AppColors.card,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       padding: EdgeInsets.fromLTRB(
@@ -269,7 +269,7 @@ class _GrupoSheet extends StatelessWidget {
               trailing: Text(
                 Fmt.moedaCurta(p.maiorValor),
                 style: const TextStyle(
-                  color: _orange,
+                  color: AppColors.blue,
                   fontWeight: FontWeight.w800,
                 ),
               ),

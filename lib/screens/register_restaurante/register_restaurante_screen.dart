@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:transdelivery/theme/app_widgets.dart';
 import 'package:transdelivery/core/resources/app_strings.dart';
 import 'package:transdelivery/screens/register_restaurante/register_restaurante_controller.dart';
 import 'package:transdelivery/screens/register_restaurante/steps/step1_conta.dart';
@@ -36,28 +37,31 @@ class _RegisterRestauranteScreenState extends State<RegisterRestauranteScreen> {
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
-        return Scaffold(
-          appBar: AppBar(
-            title: const Text(AppStrings.cadastroRestaurante),
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(4),
-              child: RegisterProgressBar(
-                currentPage: _controller.currentPage,
-                totalPages: 5,
+        return AppBackground(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(
+              title: const Text(AppStrings.cadastroRestaurante),
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(4),
+                child: RegisterProgressBar(
+                  currentPage: _controller.currentPage,
+                  totalPages: 5,
+                ),
               ),
             ),
-          ),
-          body: PageView(
-            controller: _controller.pageController,
-            physics: const NeverScrollableScrollPhysics(),
-            onPageChanged: _controller.setCurrentPage,
-            children: [
-              Step1Conta(controller: _controller),
-              Step2Restaurante(controller: _controller),
-              Step3Responsavel(controller: _controller),
-              Step3Endereco(controller: _controller),
-              Step5Operacional(controller: _controller),
-            ],
+            body: PageView(
+              controller: _controller.pageController,
+              physics: const NeverScrollableScrollPhysics(),
+              onPageChanged: _controller.setCurrentPage,
+              children: [
+                Step1Conta(controller: _controller),
+                Step2Restaurante(controller: _controller),
+                Step3Responsavel(controller: _controller),
+                Step3Endereco(controller: _controller),
+                Step5Operacional(controller: _controller),
+              ],
+            ),
           ),
         );
       },

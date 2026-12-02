@@ -86,12 +86,6 @@ class Step4Cnh extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: controller.prevPage,
-                    style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
                     child: const Text(AppStrings.voltar),
                   ),
                 ),
@@ -99,12 +93,6 @@ class Step4Cnh extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () => controller.nextPage(controller.formKey4),
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
                     child: const Text(AppStrings.proximo),
                   ),
                 ),

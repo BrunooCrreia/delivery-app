@@ -4,6 +4,7 @@ import 'package:transdelivery/core/resources/app_strings.dart';
 import 'package:transdelivery/screens/widgets/register_field.dart';
 import 'package:transdelivery/screens/widgets/register_section_title.dart';
 import 'package:transdelivery/services/location_service.dart';
+import 'package:transdelivery/theme/app_colors.dart';
 
 /// Interface que qualquer controller de endereço deve implementar.
 /// Permite que o widget compartilhado [RegisterAddressStep] funcione com
@@ -135,7 +136,7 @@ class RegisterAddressStep extends StatelessWidget {
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
                         color: controller.highlightNumeroField
-                            ? Colors.red
+                            ? AppColors.red
                             : Colors.transparent,
                         width: 2,
                       ),
@@ -206,12 +207,6 @@ class RegisterAddressStep extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: controller.prevPage,
-                    style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
                     child: const Text(AppStrings.voltar),
                   ),
                 ),
@@ -231,12 +226,6 @@ class RegisterAddressStep extends StatelessWidget {
                       }
                       controller.nextPage(controller.addressFormKey);
                     },
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
                     child: const Text(AppStrings.proximo),
                   ),
                 ),
@@ -261,9 +250,7 @@ class _LocalizacaoCard extends StatelessWidget {
     final theme = Theme.of(context);
     final capturada =
         controller.latitude != null && controller.longitude != null;
-    final cor = capturada
-        ? const Color(0xFF22C55E)
-        : theme.colorScheme.secondary;
+    final cor = capturada ? AppColors.green : theme.colorScheme.secondary;
 
     return Container(
       padding: const EdgeInsets.all(14),

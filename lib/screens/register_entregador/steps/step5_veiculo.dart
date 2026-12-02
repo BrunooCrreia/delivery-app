@@ -1,3 +1,4 @@
+import 'package:transdelivery/theme/app_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:transdelivery/core/resources/app_strings.dart';
 import 'package:transdelivery/screens/register_entregador/register_entregador_controller.dart';
@@ -22,27 +23,27 @@ class Step5Veiculo extends StatelessWidget {
             const SizedBox(height: 4),
             const Text(AppStrings.etapaEntregador5),
             const SizedBox(height: 20),
-            DropdownButtonFormField<String>(
-              initialValue: controller.tipoVeiculoSelecionado,
-              decoration: InputDecoration(
-                labelText: AppStrings.tipoVeiculo,
-                prefixIcon: const Icon(Icons.two_wheeler_outlined),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+            AppField(
+              label: AppStrings.tipoVeiculo,
+              child: DropdownButtonFormField<String>(
+                initialValue: controller.tipoVeiculoSelecionado,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.two_wheeler_outlined),
                 ),
+                items: controller.tiposVeiculo
+                    .map(
+                      (tipo) =>
+                          DropdownMenuItem(value: tipo, child: Text(tipo)),
+                    )
+                    .toList(),
+                onChanged: controller.setTipoVeiculo,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return AppStrings.selecioneVeiculoTipo;
+                  }
+                  return null;
+                },
               ),
-              items: controller.tiposVeiculo
-                  .map(
-                    (tipo) => DropdownMenuItem(value: tipo, child: Text(tipo)),
-                  )
-                  .toList(),
-              onChanged: controller.setTipoVeiculo,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return AppStrings.selecioneVeiculoTipo;
-                }
-                return null;
-              },
             ),
             const SizedBox(height: 16),
             RegisterField(
@@ -107,12 +108,6 @@ class Step5Veiculo extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: controller.prevPage,
-                    style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
                     child: const Text(AppStrings.voltar),
                   ),
                 ),
@@ -120,12 +115,6 @@ class Step5Veiculo extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () => controller.nextPage(controller.formKey5),
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
                     child: const Text(AppStrings.proximo),
                   ),
                 ),

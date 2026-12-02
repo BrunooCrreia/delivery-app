@@ -24,22 +24,14 @@ import '../core/entities/vagas_entity.dart';
 import 'package:transdelivery/core/resources/app_strings.dart';
 import 'package:transdelivery/core/routes/app_routes.dart';
 import 'package:transdelivery/core/theme/system_bars.dart';
-import 'package:transdelivery/core/theme/theme_notifier.dart';
+import 'package:transdelivery/theme/app_colors.dart';
+import 'package:transdelivery/theme/app_theme.dart';
+import 'package:transdelivery/theme/app_widgets.dart';
 
 part 'home/agendamento_sheets.dart';
 part 'home/mapa_entregador.dart';
 part 'home/perfil_tab.dart';
 part 'home/restaurante_tabs.dart';
-
-// ─── Paleta de marca ─────────────────────────────────────────────────────────
-const _navy = Color(0xFF0D1B3E);
-const _orange = Color(0xFFFF6B35);
-const _green = Color(0xFF22C55E);
-const _surface = Color(0xFFF0F4FF);
-const _textSecondary = Color(0xFF6B7A9E);
-
-/// Azul do chip "Preenchida" — o _navy puro some no modo escuro.
-const _navyChip = Color(0xFF4F7BD9);
 
 // ─── HomeScreen ──────────────────────────────────────────────────────────────
 
@@ -77,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final isRestaurante = _isRestaurante;
     if (isRestaurante == null) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator(color: _orange)),
+        body: Center(child: CircularProgressIndicator(color: AppColors.blue)),
       );
     }
 
@@ -99,32 +91,30 @@ class _HomeScreenState extends State<HomeScreen> {
             const _AgendamentosTab(),
             const _PerfilTab(isRestaurante: false),
           ];
-    // Barra de status padrão das abas: segue o tema (mapa, Perfil rolado).
-    // Cabeçalhos azul-marinho têm o próprio AnnotatedRegion, que vale por cima.
-    final barrasPadrao = SystemBars.paraFundo(
-      escuro: Theme.of(context).brightness == Brightness.dark,
-    );
-
-    return Scaffold(
-      extendBody: true,
-      body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: barrasPadrao,
-        // TickerMode: abas escondidas param as animações (o pulso do mapa
-        // continuava rodando com o entregador na aba Vagas/Perfil).
-        child: IndexedStack(
-          index: _currentIndex,
-          children: [
-            for (var i = 0; i < tabs.length; i++)
-              TickerMode(enabled: i == _currentIndex, child: tabs[i]),
-          ],
+    // App sempre escuro: ícones da barra de status brancos.
+    return AppBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBody: true,
+        body: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemBars.sobreEscuro,
+          // TickerMode: abas escondidas param as animações (o pulso do mapa
+          // continuava rodando com o entregador na aba Vagas/Perfil).
+          child: IndexedStack(
+            index: _currentIndex,
+            children: [
+              for (var i = 0; i < tabs.length; i++)
+                TickerMode(enabled: i == _currentIndex, child: tabs[i]),
+            ],
+          ),
         ),
-      ),
-      bottomNavigationBar: _FloatingNavBar(
-        currentIndex: _currentIndex,
-        items: isRestaurante
-            ? _FloatingNavBar.itemsRestaurante
-            : _FloatingNavBar.itemsEntregador,
-        onTap: _irPara,
+        bottomNavigationBar: _FloatingNavBar(
+          currentIndex: _currentIndex,
+          items: isRestaurante
+              ? _FloatingNavBar.itemsRestaurante
+              : _FloatingNavBar.itemsEntregador,
+          onTap: _irPara,
+        ),
       ),
     );
   }
@@ -185,11 +175,12 @@ class _FloatingNavBar extends StatelessWidget {
       margin: EdgeInsets.fromLTRB(20, 0, 20, 12 + bottomInset),
       height: 64,
       decoration: BoxDecoration(
-        color: _navy,
+        color: AppColors.navy,
         borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: AppColors.cardBorder),
         boxShadow: [
           BoxShadow(
-            color: _navy.withValues(alpha: 0.35),
+            color: Colors.black.withValues(alpha: 0.35),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
@@ -211,7 +202,7 @@ class _FloatingNavBar extends StatelessWidget {
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       color: isActive
-                          ? _orange.withValues(alpha: 0.18)
+                          ? AppColors.blue.withValues(alpha: 0.18)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -219,7 +210,7 @@ class _FloatingNavBar extends StatelessWidget {
                       valor: item.badge,
                       child: Icon(
                         isActive ? item.activeIcon : item.icon,
-                        color: isActive ? _orange : Colors.white54,
+                        color: isActive ? AppColors.blue : AppColors.muted,
                         size: 22,
                       ),
                     ),
@@ -228,7 +219,7 @@ class _FloatingNavBar extends StatelessWidget {
                   Text(
                     item.label,
                     style: TextStyle(
-                      color: isActive ? _orange : Colors.white38,
+                      color: isActive ? AppColors.blue : AppColors.muted,
                       fontSize: 10,
                       fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
                     ),
@@ -262,7 +253,7 @@ class _NavItem {
 /// Atualizado sempre que a agenda é carregada (Mapa e Agenda carregam).
 final ValueNotifier<int> _turnosProximos = ValueNotifier<int>(0);
 
-/// Selo laranja com número sobre o ícone da navbar.
+/// Selo dourado com número sobre o ícone da navbar.
 class _NavBadge extends StatelessWidget {
   const _NavBadge({required this.valor, required this.child});
 
@@ -278,8 +269,8 @@ class _NavBadge extends StatelessWidget {
       builder: (_, n, icone) => Badge(
         isLabelVisible: n > 0,
         label: Text(n > 9 ? '9+' : '$n'),
-        backgroundColor: _orange,
-        textColor: Colors.white,
+        backgroundColor: AppColors.gold,
+        textColor: AppColors.bg,
         offset: const Offset(6, -6),
         child: icone,
       ),
@@ -837,7 +828,7 @@ class _VagaDetailSheetState extends State<_VagaDetailSheet> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Turno agendado! Veja os detalhes na aba Agenda.'),
-          backgroundColor: _green,
+          backgroundColor: AppColors.green,
         ),
       );
     } on AgendamentoConflitadoException catch (e) {
@@ -846,8 +837,8 @@ class _VagaDetailSheetState extends State<_VagaDetailSheet> {
       AppEvents.notificarDadosAlterados();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.message),
-          backgroundColor: Colors.orange.shade700,
+          content: Text(e.message, style: const TextStyle(color: AppColors.bg)),
+          backgroundColor: AppColors.gold,
         ),
       );
     } on TokenException catch (e) {
@@ -872,8 +863,8 @@ class _VagaDetailSheetState extends State<_VagaDetailSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF1E2540) : Colors.white;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF0A0E1A);
+    final bgColor = AppColors.card;
+    final textPrimary = AppColors.text;
 
     final vaga = widget.vaga;
     final podeCandidatar = vaga.podeAgendar;
@@ -922,7 +913,7 @@ class _VagaDetailSheetState extends State<_VagaDetailSheet> {
                               ? 'a ${Fmt.distancia(widget.distanciaMetros!)} de você'
                               : 'Restaurante',
                           style: const TextStyle(
-                            color: _textSecondary,
+                            color: AppColors.muted,
                             fontSize: 12,
                           ),
                         ),
@@ -935,11 +926,7 @@ class _VagaDetailSheetState extends State<_VagaDetailSheet> {
                 ],
               ),
               const SizedBox(height: 16),
-              Divider(
-                color: isDark
-                    ? const Color(0xFF2A3050)
-                    : const Color(0xFFE8EDF8),
-              ),
+              Divider(color: AppColors.cardBorder),
               const SizedBox(height: 16),
             ],
 
@@ -1005,20 +992,6 @@ class _VagaDetailSheetState extends State<_VagaDetailSheet> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _handleSolicitar,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _orange,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: _orange.withValues(alpha: 0.5),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    elevation: 0,
-                    textStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
                   child: _isLoading
                       ? const SizedBox(
                           height: 22,
@@ -1062,7 +1035,7 @@ class _VagaDetailSheetState extends State<_VagaDetailSheet> {
                           : () => Navigator.pop(context),
                       child: const Text(
                         'Fechar',
-                        style: TextStyle(color: _textSecondary, fontSize: 13),
+                        style: TextStyle(color: AppColors.muted, fontSize: 13),
                       ),
                     ),
             ),
@@ -1081,7 +1054,7 @@ class _LocationLoadingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: _surface,
+      color: AppColors.bg,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1089,21 +1062,21 @@ class _LocationLoadingScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: _navy.withValues(alpha: 0.08),
+                color: AppColors.blue.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.location_searching,
                 size: 48,
-                color: _navy,
+                color: AppColors.blue,
               ),
             ),
             const SizedBox(height: 24),
-            const CircularProgressIndicator(color: _orange),
+            const CircularProgressIndicator(color: AppColors.blue),
             const SizedBox(height: 16),
             const Text(
               AppStrings.obtendoLocalizacao,
-              style: TextStyle(color: _textSecondary, fontSize: 14),
+              style: TextStyle(color: AppColors.muted, fontSize: 14),
             ),
           ],
         ),
@@ -1199,7 +1172,7 @@ class _LocationMarkerState extends State<_LocationMarker>
                 height: 36,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.blue,
+                  color: AppColors.blue,
                 ),
               ),
             ),
@@ -1210,7 +1183,7 @@ class _LocationMarkerState extends State<_LocationMarker>
             height: 34,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.blue.shade600,
+              color: AppColors.blue,
               border: Border.all(color: Colors.white, width: 3),
               boxShadow: const [
                 BoxShadow(
@@ -1251,16 +1224,17 @@ class _TopStatusBar extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: _navy.withValues(alpha: 0.9),
+              color: AppColors.navy.withValues(alpha: 0.9),
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.cardBorder),
             ),
             child: const Text(
               AppStrings.appNomeDisplay,
               style: TextStyle(
-                color: Colors.white,
+                color: AppColors.text,
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
-                letterSpacing: -0.2,
+                letterSpacing: 0.5,
               ),
             ),
           ),
@@ -1464,7 +1438,7 @@ class _VagasTabState extends State<_VagasTab> {
         Expanded(
           child: RefreshIndicator(
             onRefresh: _loadVagas,
-            color: _orange,
+            color: AppColors.blue,
             child: _buildContent(navHeight),
           ),
         ),
@@ -1484,7 +1458,7 @@ class _VagasTabState extends State<_VagasTab> {
             child: Text(
               qtd == 1 ? '1 vaga' : '$qtd vagas',
               style: const TextStyle(
-                color: _textSecondary,
+                color: AppColors.muted,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -1511,7 +1485,7 @@ class _VagasTabState extends State<_VagasTab> {
                       Icon(
                         o.icone,
                         size: 18,
-                        color: o == _ordem ? _orange : _textSecondary,
+                        color: o == _ordem ? AppColors.blue : AppColors.muted,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -1522,12 +1496,16 @@ class _VagasTabState extends State<_VagasTab> {
                             fontWeight: o == _ordem
                                 ? FontWeight.w800
                                 : FontWeight.w500,
-                            color: o == _ordem ? _orange : null,
+                            color: o == _ordem ? AppColors.blue : null,
                           ),
                         ),
                       ),
                       if (o == _ordem)
-                        const Icon(Icons.check, size: 18, color: _orange),
+                        const Icon(
+                          Icons.check,
+                          size: 18,
+                          color: AppColors.blue,
+                        ),
                     ],
                   ),
                 ),
@@ -1540,20 +1518,20 @@ class _VagasTabState extends State<_VagasTab> {
                   Icon(
                     ativa ? _ordem.icone : Icons.swap_vert,
                     size: 18,
-                    color: ativa ? _orange : _textSecondary,
+                    color: ativa ? AppColors.blue : AppColors.muted,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     ativa ? _ordem.titulo : 'Ordenar',
                     style: TextStyle(
-                      color: ativa ? _orange : _textSecondary,
+                      color: ativa ? AppColors.blue : AppColors.muted,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Icon(
                     Icons.arrow_drop_down,
                     size: 20,
-                    color: ativa ? _orange : _textSecondary,
+                    color: ativa ? AppColors.blue : AppColors.muted,
                   ),
                 ],
               ),
@@ -1566,7 +1544,9 @@ class _VagasTabState extends State<_VagasTab> {
 
   Widget _buildContent(double navHeight) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: _orange));
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.blue),
+      );
     }
     if (_errorMessage != null) {
       return _EstadoErro(mensagem: _errorMessage!, onRetry: _loadVagas);
@@ -1669,7 +1649,6 @@ class _CabecalhoDia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: EdgeInsets.fromLTRB(4, primeiro ? 4 : 14, 4, 8),
       child: Row(
@@ -1680,21 +1659,17 @@ class _CabecalhoDia extends StatelessWidget {
               fontSize: 15,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.2,
-              color: isDark ? Colors.white : _navy,
+              color: AppColors.text,
             ),
           ),
           const SizedBox(width: 10),
-          Expanded(
-            child: Divider(
-              color: isDark ? const Color(0xFF2A3050) : const Color(0xFFE2E7F2),
-            ),
-          ),
+          Expanded(child: Divider(color: AppColors.cardBorder)),
           const SizedBox(width: 10),
           Text(
             quantidade == 1 ? '1 turno' : '$quantidade turnos',
             style: const TextStyle(
               fontSize: 12,
-              color: _textSecondary,
+              color: AppColors.muted,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -1718,11 +1693,10 @@ class _BotaoIndisponiveis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(top: 6, bottom: 10),
       child: Material(
-        color: isDark ? const Color(0xFF181E33) : const Color(0xFFF1F4FA),
+        color: AppColors.navy,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onTap,
@@ -1731,7 +1705,7 @@ class _BotaoIndisponiveis extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
-                const Icon(Icons.lock_clock, size: 18, color: _textSecondary),
+                const Icon(Icons.lock_clock, size: 18, color: AppColors.muted),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text.rich(
@@ -1746,12 +1720,15 @@ class _BotaoIndisponiveis extends StatelessWidget {
                         const TextSpan(text: ' · choque com seus turnos'),
                       ],
                     ),
-                    style: const TextStyle(fontSize: 13, color: _textSecondary),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.muted,
+                    ),
                   ),
                 ),
                 Icon(
                   aberto ? Icons.expand_less : Icons.expand_more,
-                  color: _textSecondary,
+                  color: AppColors.muted,
                 ),
               ],
             ),
@@ -1917,7 +1894,7 @@ class _MinhasVagasTabState extends State<_MinhasVagasTab> {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _loadVagas,
-                color: _orange,
+                color: AppColors.blue,
                 child: _buildContent(navHeight),
               ),
             ),
@@ -1931,7 +1908,7 @@ class _MinhasVagasTabState extends State<_MinhasVagasTab> {
           child: FloatingActionButton.extended(
             heroTag: 'nova_vaga_fab',
             onPressed: () => _abrirFormVaga(context),
-            backgroundColor: _orange,
+            backgroundColor: AppColors.blue,
             icon: const Icon(Icons.add, color: Colors.white),
             label: const Text(
               'Nova vaga',
@@ -1948,7 +1925,9 @@ class _MinhasVagasTabState extends State<_MinhasVagasTab> {
 
   Widget _buildContent(double navHeight) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: _orange));
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.blue),
+      );
     }
     if (_errorMessage != null) {
       return _EstadoErro(mensagem: _errorMessage!, onRetry: _loadVagas);
@@ -1984,13 +1963,8 @@ class _MinhaVagaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF1E2540) : Colors.white;
-    final borderColor = isDark
-        ? const Color(0xFF2A3050)
-        : const Color(0xFFE8EDF8);
-    final textPrimary = isDark ? Colors.white : const Color(0xFF0A0E1A);
+    final borderColor = AppColors.cardBorder;
+    final textPrimary = AppColors.text;
 
     return GestureDetector(
       onTap: onTap,
@@ -1999,20 +1973,7 @@ class _MinhaVagaCard extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor),
-            boxShadow: isDark
-                ? null
-                : [
-                    BoxShadow(
-                      color: _navy.withValues(alpha: 0.06),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-          ),
+          decoration: AppTheme.cardDecoration(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2042,29 +2003,35 @@ class _MinhaVagaCard extends StatelessWidget {
                   const Icon(
                     Icons.calendar_today_outlined,
                     size: 14,
-                    color: _textSecondary,
+                    color: AppColors.muted,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     Fmt.dataRelativa(vaga.data),
-                    style: const TextStyle(fontSize: 12, color: _textSecondary),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.muted,
+                    ),
                   ),
                   const SizedBox(width: 16),
                   const Icon(
                     Icons.schedule_outlined,
                     size: 14,
-                    color: _textSecondary,
+                    color: AppColors.muted,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     Fmt.intervalo(vaga.horaInicio, vaga.horaFim),
-                    style: const TextStyle(fontSize: 12, color: _textSecondary),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.muted,
+                    ),
                   ),
                   const Spacer(),
                   Text(
                     Fmt.moeda(vaga.valor),
                     style: const TextStyle(
-                      color: _orange,
+                      color: AppColors.blue,
                       fontWeight: FontWeight.w800,
                       fontSize: 14,
                     ),
@@ -2091,21 +2058,21 @@ class _VagaStatusChip extends StatelessWidget {
   ({String label, Color color}) get _info {
     final s = status.trim().toUpperCase();
     if (s == VagaStatus.aberta && (vaga?.jaComecou ?? false)) {
-      return (label: 'Expirada', color: _textSecondary);
+      return (label: 'Expirada', color: AppColors.muted);
     }
     switch (s) {
       case VagaStatus.aberta:
-        return (label: 'Aberta', color: _green);
+        return (label: 'Aberta', color: AppColors.green);
       case VagaStatus.confirmada:
-        return (label: 'Preenchida', color: _navyChip);
+        return (label: 'Preenchida', color: AppColors.cyan);
       case VagaStatus.concluida:
-        return (label: 'Concluída', color: _textSecondary);
+        return (label: 'Concluída', color: AppColors.muted);
       case VagaStatus.cancelada:
-        return (label: 'Cancelada', color: Colors.red.shade400);
+        return (label: 'Cancelada', color: AppColors.red);
       default:
         return (
           label: s.isEmpty ? 'Sem status' : status,
-          color: _textSecondary,
+          color: AppColors.muted,
         );
     }
   }
@@ -2161,7 +2128,10 @@ class _MinhaVagaDetailSheetState extends State<_MinhaVagaDetailSheet> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Excluir', style: TextStyle(color: Colors.red)),
+            child: const Text(
+              'Excluir',
+              style: TextStyle(color: AppColors.red),
+            ),
           ),
         ],
       ),
@@ -2199,8 +2169,8 @@ class _MinhaVagaDetailSheetState extends State<_MinhaVagaDetailSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF1E2540) : Colors.white;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF0A0E1A);
+    final bgColor = AppColors.card;
+    final textPrimary = AppColors.text;
 
     final vaga = widget.vaga;
     final preenchida = vaga.statusNormalizado == VagaStatus.confirmada;
@@ -2280,13 +2250,6 @@ class _MinhaVagaDetailSheetState extends State<_MinhaVagaDetailSheet> {
                     onPressed: _isDeleting ? null : _editar,
                     icon: const Icon(Icons.edit_outlined, size: 18),
                     label: const Text('Editar'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: isDark ? Colors.white : _navy,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -2304,14 +2267,7 @@ class _MinhaVagaDetailSheetState extends State<_MinhaVagaDetailSheet> {
                           )
                         : const Icon(Icons.delete_outline, size: 18),
                     label: const Text('Excluir'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red.shade500,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
+                    style: AppButtonStyles.danger,
                   ),
                 ),
               ],
@@ -2337,7 +2293,7 @@ class _MinhaVagaDetailSheetState extends State<_MinhaVagaDetailSheet> {
               onPressed: _isDeleting ? null : () => Navigator.pop(context),
               child: const Text(
                 'Fechar',
-                style: TextStyle(color: _textSecondary, fontSize: 13),
+                style: TextStyle(color: AppColors.muted, fontSize: 13),
               ),
             ),
           ),
@@ -2514,7 +2470,7 @@ class _VagaFormSheetState extends State<_VagaFormSheet> {
                 ? 'Vaga atualizada!'
                 : 'Vaga publicada! Entregadores já podem vê-la.',
           ),
-          backgroundColor: _green,
+          backgroundColor: AppColors.green,
         ),
       );
     } on TokenException catch (e) {
@@ -2539,8 +2495,8 @@ class _VagaFormSheetState extends State<_VagaFormSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF1E2540) : Colors.white;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF0A0E1A);
+    final bgColor = AppColors.card;
+    final textPrimary = AppColors.text;
 
     final titulo = _isEditing
         ? 'Editar vaga'
@@ -2583,37 +2539,39 @@ class _VagaFormSheetState extends State<_VagaFormSheet> {
                   const SizedBox(height: 4),
                   const Text(
                     'Escolha a nova data — o resto foi copiado.',
-                    style: TextStyle(fontSize: 12, color: _textSecondary),
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
                   ),
                 ],
                 const SizedBox(height: 20),
 
-                TextFormField(
-                  controller: _descricaoController,
-                  decoration: const InputDecoration(
-                    labelText: 'Descrição do turno',
-                    hintText: 'Ex: Entregador para o almoço',
+                AppField(
+                  label: 'Descrição do turno',
+                  child: TextFormField(
+                    controller: _descricaoController,
+                    decoration: const InputDecoration(
+                      hintText: 'Ex: Entregador para o almoço',
+                    ),
+                    textCapitalization: TextCapitalization.sentences,
+                    maxLength: 120,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Informe a descrição'
+                        : null,
                   ),
-                  textCapitalization: TextCapitalization.sentences,
-                  maxLength: 120,
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Informe a descrição'
-                      : null,
                 ),
                 const SizedBox(height: 6),
 
-                TextFormField(
-                  controller: _valorController,
-                  decoration: const InputDecoration(
-                    labelText: 'Valor do turno (R\$)',
-                    hintText: 'Ex: 80,00',
+                AppField(
+                  label: 'Valor do turno (R\$)',
+                  child: TextFormField(
+                    controller: _valorController,
+                    decoration: const InputDecoration(hintText: 'Ex: 80,00'),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Informe o valor'
+                        : null,
                   ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Informe o valor'
-                      : null,
                 ),
                 const SizedBox(height: 14),
 
@@ -2661,20 +2619,6 @@ class _VagaFormSheetState extends State<_VagaFormSheet> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: _isSaving ? null : _submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _orange,
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: _orange.withValues(alpha: 0.5),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      elevation: 0,
-                      textStyle: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
                     child: _isSaving
                         ? const SizedBox(
                             height: 22,
@@ -2697,7 +2641,7 @@ class _VagaFormSheetState extends State<_VagaFormSheet> {
                         : () => Navigator.pop(context, false),
                     child: const Text(
                       'Cancelar',
-                      style: TextStyle(color: _textSecondary, fontSize: 13),
+                      style: TextStyle(color: AppColors.muted, fontSize: 13),
                     ),
                   ),
                 ),
@@ -2729,19 +2673,19 @@ class _PickerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textPrimary = isDark ? Colors.white : const Color(0xFF0A0E1A);
+    final textPrimary = AppColors.text;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF252B3E) : const Color(0xFFF5F7FF),
+          color: AppColors.navy,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
-            Icon(icon, size: 16, color: _textSecondary),
+            Icon(icon, size: 16, color: AppColors.muted),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -2749,7 +2693,10 @@ class _PickerTile extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(fontSize: 10, color: _textSecondary),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: AppColors.muted,
+                    ),
                   ),
                   Text(
                     value,
@@ -2840,7 +2787,7 @@ class _AgendamentosTabState extends State<_AgendamentosTab> {
         Expanded(
           child: RefreshIndicator(
             onRefresh: _loadAgendamentos,
-            color: _orange,
+            color: AppColors.blue,
             child: _buildContent(navHeight),
           ),
         ),
@@ -2850,7 +2797,9 @@ class _AgendamentosTabState extends State<_AgendamentosTab> {
 
   Widget _buildContent(double navHeight) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: _orange));
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.blue),
+      );
     }
     if (_errorMessage != null) {
       return _EstadoErro(mensagem: _errorMessage!, onRetry: _loadAgendamentos);
@@ -2951,7 +2900,7 @@ class _ResumoGanhos extends StatelessWidget {
         Expanded(
           child: _StatCard(
             icon: Icons.event_available,
-            cor: _orange,
+            cor: AppColors.blue,
             titulo: 'A receber',
             valor: Fmt.moeda(aReceber),
             detalhe: turnosProximos == 1 ? '1 turno' : '$turnosProximos turnos',
@@ -2961,7 +2910,7 @@ class _ResumoGanhos extends StatelessWidget {
         Expanded(
           child: _StatCard(
             icon: Icons.check_circle_outline,
-            cor: _green,
+            cor: AppColors.green,
             titulo: 'Realizados',
             valor: Fmt.moeda(concluido),
             detalhe: 'turnos já feitos',
@@ -2989,13 +2938,8 @@ class _AgendamentoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF1E2540) : Colors.white;
-    final borderColor = isDark
-        ? const Color(0xFF2A3050)
-        : const Color(0xFFE8EDF8);
-    final textPrimary = isDark ? Colors.white : const Color(0xFF0A0E1A);
+    final borderColor = AppColors.cardBorder;
+    final textPrimary = AppColors.text;
 
     final vaga = agendamento.vaga;
     final nomeTopo = mostrarEntregador
@@ -3010,20 +2954,7 @@ class _AgendamentoCard extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor),
-            boxShadow: isDark
-                ? null
-                : [
-                    BoxShadow(
-                      color: _navy.withValues(alpha: 0.06),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-          ),
+          decoration: AppTheme.cardDecoration(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -3056,7 +2987,7 @@ class _AgendamentoCard extends StatelessWidget {
                           nomeTopo,
                           style: const TextStyle(
                             fontSize: 12,
-                            color: _textSecondary,
+                            color: AppColors.muted,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -3076,31 +3007,37 @@ class _AgendamentoCard extends StatelessWidget {
                   const Icon(
                     Icons.calendar_today_outlined,
                     size: 14,
-                    color: _textSecondary,
+                    color: AppColors.muted,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     vaga != null ? Fmt.dataRelativa(vaga.data) : '—',
-                    style: const TextStyle(fontSize: 12, color: _textSecondary),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.muted,
+                    ),
                   ),
                   const SizedBox(width: 16),
                   const Icon(
                     Icons.schedule_outlined,
                     size: 14,
-                    color: _textSecondary,
+                    color: AppColors.muted,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     vaga != null
                         ? Fmt.intervalo(vaga.horaInicio, vaga.horaFim)
                         : '—',
-                    style: const TextStyle(fontSize: 12, color: _textSecondary),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.muted,
+                    ),
                   ),
                   const Spacer(),
                   Text(
                     vaga != null ? Fmt.moeda(vaga.valor) : '—',
                     style: const TextStyle(
-                      color: _orange,
+                      color: AppColors.blue,
                       fontWeight: FontWeight.w800,
                       fontSize: 14,
                     ),
@@ -3127,23 +3064,23 @@ class _AgendamentoStatusChip extends StatelessWidget {
     final vaga = agendamento.vaga;
     switch (s) {
       case AgendamentoStatus.pendente:
-        return (label: 'Pendente', color: const Color(0xFFF5A623));
+        return (label: 'Pendente', color: AppColors.gold);
       case AgendamentoStatus.confirmado:
         if (vaga != null && vaga.jaTerminou) {
-          return (label: 'Realizado', color: _textSecondary);
+          return (label: 'Realizado', color: AppColors.muted);
         }
         if (vaga != null && vaga.jaComecou) {
-          return (label: 'Em andamento', color: _orange);
+          return (label: 'Em andamento', color: AppColors.blue);
         }
-        return (label: 'Confirmado', color: _green);
+        return (label: 'Confirmado', color: AppColors.green);
       case AgendamentoStatus.concluido:
-        return (label: 'Concluído', color: _textSecondary);
+        return (label: 'Concluído', color: AppColors.muted);
       case AgendamentoStatus.cancelado:
-        return (label: 'Cancelado', color: Colors.red.shade400);
+        return (label: 'Cancelado', color: AppColors.red);
       default:
         return (
           label: s.isEmpty ? 'Sem status' : agendamento.status,
-          color: _textSecondary,
+          color: AppColors.muted,
         );
     }
   }
@@ -3173,7 +3110,7 @@ class _MapFab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.card,
       shape: const CircleBorder(),
       elevation: 4,
       shadowColor: Colors.black26,
@@ -3185,7 +3122,7 @@ class _MapFab extends StatelessWidget {
           height: 40,
           alignment: Alignment.center,
           child: IconTheme(
-            data: const IconThemeData(color: _navy, size: 20),
+            data: const IconThemeData(color: AppColors.text, size: 20),
             child: child,
           ),
         ),
@@ -3280,7 +3217,7 @@ class _RestaurantePin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final livre = ponto.temLivre;
-    final cor = livre ? _orange : const Color(0xFF9AA3B8);
+    final cor = livre ? AppColors.blue : AppColors.muted;
     final qtd = ponto.vagas.length;
 
     return GestureDetector(
@@ -3292,8 +3229,9 @@ class _RestaurantePin extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.card,
               borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.cardBorder),
               boxShadow: const [
                 BoxShadow(
                   color: Colors.black26,
@@ -3305,7 +3243,7 @@ class _RestaurantePin extends StatelessWidget {
             child: Text(
               '${qtd > 1 ? 'até ' : ''}${Fmt.moedaCurta(ponto.maiorValor)}',
               style: TextStyle(
-                color: livre ? _navy : _textSecondary,
+                color: livre ? AppColors.text : AppColors.muted,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.2,
@@ -3349,15 +3287,15 @@ class _RestaurantePin extends StatelessWidget {
                       vertical: 1,
                     ),
                     decoration: BoxDecoration(
-                      color: _navy,
+                      color: AppColors.gold,
                       borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: Colors.white, width: 1.5),
+                      border: Border.all(color: AppColors.bg, width: 1.5),
                     ),
                     child: Text(
                       '$qtd',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.bg,
                         fontSize: 9.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -3407,25 +3345,14 @@ class _IrButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final botao = FilledButton.icon(
+    // Ação secundária (o principal é "Quero esta vaga"): botão de contorno.
+    final botao = OutlinedButton.icon(
       onPressed: () => abrirRota(context, _destino),
       icon: Icon(Icons.directions, size: expandido ? 22 : 18),
       label: Text(expandido ? 'Ir até o restaurante' : 'Ir'),
-      style: FilledButton.styleFrom(
-        backgroundColor: _navy,
-        foregroundColor: Colors.white,
-        visualDensity: expandido ? null : VisualDensity.compact,
-        padding: expandido
-            ? const EdgeInsets.symmetric(vertical: 14)
-            : const EdgeInsets.symmetric(horizontal: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(expandido ? 14 : 12),
-        ),
-        textStyle: TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: expandido ? 16 : null,
-        ),
-      ),
+      style: expandido
+          ? AppButtonStyles.outline
+          : AppButtonStyles.small(AppButtonStyles.outline),
     );
     return expandido ? SizedBox(width: double.infinity, child: botao) : botao;
   }
@@ -3449,9 +3376,8 @@ class _PontoRestauranteSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF1E2540) : Colors.white;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF0A0E1A);
+    final bgColor = AppColors.card;
+    final textPrimary = AppColors.text;
     final livres = ponto.livres.length;
     // Livres primeiro (em ordem de horário), bloqueadas no fim.
     final turnos = [...ponto.vagas]
@@ -3459,7 +3385,7 @@ class _PontoRestauranteSheet extends StatelessWidget {
         final l = (b.podeAgendar ? 1 : 0).compareTo(a.podeAgendar ? 1 : 0);
         return l != 0 ? l : a.inicio.compareTo(b.inicio);
       });
-    final divisor = isDark ? const Color(0xFF2A3050) : const Color(0xFFE8EDF8);
+    final divisor = AppColors.cardBorder;
 
     return Container(
       constraints: BoxConstraints(
@@ -3509,7 +3435,7 @@ class _PontoRestauranteSheet extends StatelessWidget {
                           'a ${Fmt.distancia(distanciaMetros!)}',
                       ].join(' · '),
                       style: const TextStyle(
-                        color: _textSecondary,
+                        color: AppColors.muted,
                         fontSize: 12,
                       ),
                     ),
@@ -3561,11 +3487,10 @@ class _TurnoLinha extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF0A0E1A);
+    final textPrimary = AppColors.text;
     final porHora = _VagaCard.valorHora(vaga);
     final bloqueada = !vaga.podeAgendar;
-    const secundario = TextStyle(fontSize: 13, color: _textSecondary);
+    const secundario = TextStyle(fontSize: 13, color: AppColors.muted);
 
     return Opacity(
       opacity: bloqueada ? 0.5 : 1,
@@ -3599,7 +3524,7 @@ class _TurnoLinha extends StatelessWidget {
                               ? Icons.lock_clock
                               : Icons.schedule_outlined,
                           size: 14,
-                          color: _textSecondary,
+                          color: AppColors.muted,
                         ),
                         const SizedBox(width: 4),
                         Flexible(
@@ -3625,7 +3550,7 @@ class _TurnoLinha extends StatelessWidget {
                   Text(
                     Fmt.moedaCurta(vaga.valor),
                     style: TextStyle(
-                      color: bloqueada ? _textSecondary : _orange,
+                      color: bloqueada ? AppColors.muted : AppColors.blue,
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
                     ),
@@ -3635,14 +3560,14 @@ class _TurnoLinha extends StatelessWidget {
                       porHora,
                       style: const TextStyle(
                         fontSize: 12,
-                        color: _textSecondary,
+                        color: AppColors.muted,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                 ],
               ),
               const SizedBox(width: 4),
-              const Icon(Icons.chevron_right, color: _textSecondary, size: 20),
+              const Icon(Icons.chevron_right, color: AppColors.muted, size: 20),
             ],
           ),
         ),
@@ -3728,36 +3653,18 @@ class _VagaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF1E2540) : Colors.white;
-    final borderColor = isDark
-        ? const Color(0xFF2A3050)
-        : const Color(0xFFE8EDF8);
-    final textPrimary = isDark ? Colors.white : const Color(0xFF0A0E1A);
+    final textPrimary = AppColors.text;
     final restaurante = vaga.restaurante;
     final porHora = valorHora(vaga);
 
-    const secundario = TextStyle(fontSize: 13, color: _textSecondary);
+    const secundario = TextStyle(fontSize: 13, color: AppColors.muted);
     const iconeMeta = 14.0;
 
     return Opacity(
       opacity: vaga.conflitoHorario ? 0.55 : 1,
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
-        decoration: BoxDecoration(
-          color: cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderColor),
-          boxShadow: isDark
-              ? null
-              : [
-                  BoxShadow(
-                    color: _navy.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-        ),
+        decoration: AppTheme.cardDecoration(),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -3813,7 +3720,7 @@ class _VagaCard extends StatelessWidget {
                                 const Icon(
                                   Icons.schedule_outlined,
                                   size: iconeMeta,
-                                  color: _textSecondary,
+                                  color: AppColors.muted,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
@@ -3825,7 +3732,7 @@ class _VagaCard extends StatelessWidget {
                                   const Icon(
                                     Icons.place_outlined,
                                     size: iconeMeta,
-                                    color: _textSecondary,
+                                    color: AppColors.muted,
                                   ),
                                   const SizedBox(width: 2),
                                   Flexible(
@@ -3851,7 +3758,7 @@ class _VagaCard extends StatelessWidget {
                           Text(
                             Fmt.moedaCurta(vaga.valor),
                             style: const TextStyle(
-                              color: _orange,
+                              color: AppColors.blue,
                               fontWeight: FontWeight.w800,
                               fontSize: 18,
                               letterSpacing: -0.3,
@@ -3862,7 +3769,7 @@ class _VagaCard extends StatelessWidget {
                               porHora,
                               style: const TextStyle(
                                 fontSize: 12,
-                                color: _textSecondary,
+                                color: AppColors.muted,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -3874,14 +3781,18 @@ class _VagaCard extends StatelessWidget {
                     const SizedBox(height: 10),
                     const Row(
                       children: [
-                        Icon(Icons.lock_clock, size: 14, color: _textSecondary),
+                        Icon(
+                          Icons.lock_clock,
+                          size: 14,
+                          color: AppColors.muted,
+                        ),
                         SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             'Indisponível: você já tem um turno nesse horário',
                             style: TextStyle(
                               fontSize: 12,
-                              color: _textSecondary,
+                              color: AppColors.muted,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -3941,14 +3852,14 @@ class _RestaurantAvatar extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: _orange.withValues(alpha: 0.12),
+        color: AppColors.blue.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(borderRadius),
       ),
       alignment: Alignment.center,
       child: Text(
         letter,
         style: TextStyle(
-          color: _orange,
+          color: AppColors.blue,
           fontWeight: FontWeight.w700,
           fontSize: size * 0.4,
         ),
@@ -3968,11 +3879,11 @@ class _IconAvatar extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: _green.withValues(alpha: 0.12),
+        color: AppColors.green.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
       ),
       alignment: Alignment.center,
-      child: Icon(icon, color: _green, size: size * 0.5),
+      child: Icon(icon, color: AppColors.green, size: size * 0.5),
     );
   }
 }
@@ -4014,7 +3925,7 @@ class _SheetHandle extends StatelessWidget {
         width: 36,
         height: 4,
         decoration: BoxDecoration(
-          color: const Color(0xFFCBD3E8),
+          color: AppColors.muted.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(2),
         ),
       ),
@@ -4038,7 +3949,10 @@ class _TabHeader extends StatelessWidget {
       value: SystemBars.sobreEscuro,
       child: Container(
         width: double.infinity,
-        color: _navy,
+        decoration: const BoxDecoration(
+          color: AppColors.navy,
+          border: Border(bottom: BorderSide(color: AppColors.cardBorder)),
+        ),
         padding: EdgeInsets.fromLTRB(20, topPadding + 16, 20, 20),
         child: Row(
           children: [
@@ -4046,21 +3960,13 @@ class _TabHeader extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    titulo,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
+                  AppTitle(titulo, estilo: (t) => t.headlineSmall),
                   if (subtitulo != null) ...[
                     const SizedBox(height: 2),
                     Text(
                       subtitulo!,
                       style: const TextStyle(
-                        color: Colors.white60,
+                        color: AppColors.muted,
                         fontSize: 13,
                       ),
                     ),
@@ -4102,16 +4008,6 @@ class _FiltroChips<T> extends StatelessWidget {
               label: Text(e.value),
               selected: ativo,
               onSelected: (_) => onChanged(e.key),
-              selectedColor: _orange,
-              labelStyle: TextStyle(
-                color: ativo ? Colors.white : null,
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-              ),
-              showCheckmark: false,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
             ),
           );
         }).toList(),
@@ -4137,12 +4033,12 @@ class _EstadoErro extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.red.withValues(alpha: 0.08),
+              color: AppColors.red.withValues(alpha: 0.08),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.cloud_off_outlined,
-              color: Colors.red.shade400,
+              color: AppColors.red,
               size: 36,
             ),
           ),
@@ -4151,7 +4047,7 @@ class _EstadoErro extends StatelessWidget {
         Text(
           mensagem,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.red.shade400, fontSize: 14),
+          style: TextStyle(color: AppColors.red, fontSize: 14),
         ),
         const SizedBox(height: 20),
         Center(
@@ -4178,7 +4074,6 @@ class _EstadoVazio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ListView(
       padding: const EdgeInsets.all(32),
       children: [
@@ -4187,10 +4082,10 @@ class _EstadoVazio extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(
-              color: _orange.withValues(alpha: 0.08),
+              color: AppColors.blue.withValues(alpha: 0.08),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 52, color: _orange),
+            child: Icon(icon, size: 52, color: AppColors.blue),
           ),
         ),
         const SizedBox(height: 20),
@@ -4200,7 +4095,7 @@ class _EstadoVazio extends StatelessWidget {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: isDark ? Colors.white : _navy,
+            color: AppColors.text,
           ),
         ),
         if (subtitulo != null) ...[
@@ -4208,7 +4103,7 @@ class _EstadoVazio extends StatelessWidget {
           Text(
             subtitulo!,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, color: _textSecondary),
+            style: const TextStyle(fontSize: 14, color: AppColors.muted),
           ),
         ],
       ],
@@ -4237,7 +4132,7 @@ class _ValorDestaque extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF252B3E) : const Color(0xFFF5F7FF),
+        color: AppColors.navy,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -4245,12 +4140,12 @@ class _ValorDestaque extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: _orange.withValues(alpha: 0.12),
+              color: AppColors.blue.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.payments_outlined,
-              color: _orange,
+              color: AppColors.blue,
               size: 22,
             ),
           ),
@@ -4261,7 +4156,7 @@ class _ValorDestaque extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(fontSize: 12, color: _textSecondary),
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
                 Text(
                   Fmt.moeda(valor),
@@ -4278,7 +4173,7 @@ class _ValorDestaque extends StatelessWidget {
           if (detalhe != null)
             Text(
               detalhe!,
-              style: const TextStyle(fontSize: 12, color: _textSecondary),
+              style: const TextStyle(fontSize: 12, color: AppColors.muted),
             ),
         ],
       ),
@@ -4295,8 +4190,7 @@ class _AvisoBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final c = cor ?? (isDark ? Colors.white70 : _navy);
+    final c = cor ?? AppColors.text;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -4337,18 +4231,15 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E2540) : Colors.white,
+          color: AppColors.card,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isDark ? const Color(0xFF2A3050) : const Color(0xFFE8EDF8),
-          ),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -4360,7 +4251,10 @@ class _StatCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     titulo,
-                    style: const TextStyle(fontSize: 12, color: _textSecondary),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.muted,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -4372,14 +4266,14 @@ class _StatCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: isDark ? Colors.white : const Color(0xFF0A0E1A),
+                color: AppColors.text,
                 letterSpacing: -0.4,
               ),
             ),
             if (detalhe != null)
               Text(
                 detalhe!,
-                style: const TextStyle(fontSize: 11, color: _textSecondary),
+                style: const TextStyle(fontSize: 11, color: AppColors.muted),
               ),
           ],
         ),
@@ -4406,12 +4300,12 @@ class _InfoTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF252B3E) : const Color(0xFFF5F7FF),
+        color: AppColors.navy,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 15, color: _textSecondary),
+          Icon(icon, size: 15, color: AppColors.muted),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -4419,7 +4313,7 @@ class _InfoTile extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(fontSize: 10, color: _textSecondary),
+                  style: const TextStyle(fontSize: 10, color: AppColors.muted),
                 ),
                 Text(
                   value,
@@ -4444,17 +4338,7 @@ class _SectionLabel extends StatelessWidget {
   const _SectionLabel(this.text);
 
   @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: const TextStyle(
-        color: _textSecondary,
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.5,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Eyebrow(text);
 }
 
 class _SettingsCard extends StatelessWidget {
@@ -4463,15 +4347,11 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E2540) : Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark ? const Color(0xFF2A3050) : const Color(0xFFE8EDF8),
-        ),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: child,
     );
@@ -4498,15 +4378,7 @@ class _SettingsTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      leading: Icon(
-        icon,
-        color:
-            iconColor ??
-            (Theme.of(context).brightness == Brightness.dark
-                ? Colors.white70
-                : _navy),
-        size: 22,
-      ),
+      leading: Icon(icon, color: iconColor ?? AppColors.text, size: 22),
       title: Text(
         title,
         style: TextStyle(
@@ -4516,7 +4388,7 @@ class _SettingsTile extends StatelessWidget {
         ),
       ),
       trailing: onTap != null
-          ? const Icon(Icons.chevron_right, size: 18, color: _textSecondary)
+          ? const Icon(Icons.chevron_right, size: 18, color: AppColors.muted)
           : null,
     );
   }

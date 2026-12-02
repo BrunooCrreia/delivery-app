@@ -117,12 +117,6 @@ class Step1Conta extends StatelessWidget {
             const SizedBox(height: 32),
             ElevatedButton(
               onPressed: () => controller.nextPage(controller.formKey1),
-              style: ElevatedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
               child: const Text(AppStrings.proximo),
             ),
           ],

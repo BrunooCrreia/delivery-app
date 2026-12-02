@@ -61,7 +61,9 @@ class _AgendamentoDetailSheetState extends State<_AgendamentoDetailSheet> {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               confirmar,
-              style: TextStyle(color: destrutivo ? Colors.red : _green),
+              style: TextStyle(
+                color: destrutivo ? AppColors.red : AppColors.green,
+              ),
             ),
           ),
         ],
@@ -75,9 +77,9 @@ class _AgendamentoDetailSheetState extends State<_AgendamentoDetailSheet> {
       if (!mounted) return;
       AppEvents.notificarDadosAlterados();
       Navigator.pop(context);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(sucesso), backgroundColor: _green));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(sucesso), backgroundColor: AppColors.green),
+      );
     } on TokenException catch (e) {
       if (mounted) await _sessaoExpirada(context, e.message);
     } on AgendamentoNaoEncontradoException catch (e) {
@@ -123,8 +125,8 @@ class _AgendamentoDetailSheetState extends State<_AgendamentoDetailSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF1E2540) : Colors.white;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF0A0E1A);
+    final bgColor = AppColors.card;
+    final textPrimary = AppColors.text;
 
     final a = widget.agendamento;
     final vaga = a.vaga;
@@ -173,7 +175,7 @@ class _AgendamentoDetailSheetState extends State<_AgendamentoDetailSheet> {
                       Text(
                         widget.visaoRestaurante ? 'Entregador' : 'Restaurante',
                         style: const TextStyle(
-                          color: _textSecondary,
+                          color: AppColors.muted,
                           fontSize: 12,
                         ),
                       ),
@@ -184,9 +186,7 @@ class _AgendamentoDetailSheetState extends State<_AgendamentoDetailSheet> {
               ],
             ),
             const SizedBox(height: 16),
-            Divider(
-              color: isDark ? const Color(0xFF2A3050) : const Color(0xFFE8EDF8),
-            ),
+            Divider(color: AppColors.cardBorder),
             const SizedBox(height: 16),
 
             if (vaga != null) ...[
@@ -281,10 +281,7 @@ class _AgendamentoDetailSheetState extends State<_AgendamentoDetailSheet> {
                   onPressed: _processando ? null : _concluir,
                   icon: const Icon(Icons.check_circle_outline),
                   label: const Text('Marcar como concluído'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _green,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
+                  style: AppButtonStyles.green,
                 ),
               ),
               const SizedBox(height: 8),
@@ -302,14 +299,7 @@ class _AgendamentoDetailSheetState extends State<_AgendamentoDetailSheet> {
                         )
                       : const Icon(Icons.event_busy_outlined),
                   label: const Text('Cancelar turno'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red.shade400,
-                    side: BorderSide(color: Colors.red.shade200),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
+                  style: AppButtonStyles.dangerOutline,
                 ),
               )
             else if (a.isAtivo &&
@@ -325,7 +315,7 @@ class _AgendamentoDetailSheetState extends State<_AgendamentoDetailSheet> {
                 onPressed: _processando ? null : () => Navigator.pop(context),
                 child: const Text(
                   'Fechar',
-                  style: TextStyle(color: _textSecondary, fontSize: 13),
+                  style: TextStyle(color: AppColors.muted, fontSize: 13),
                 ),
               ),
             ),
@@ -364,7 +354,7 @@ class _CopiavelTile extends StatelessWidget {
         ),
         IconButton(
           tooltip: 'Copiar',
-          icon: const Icon(Icons.copy, size: 18, color: _textSecondary),
+          icon: const Icon(Icons.copy, size: 18, color: AppColors.muted),
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: valor));
             if (context.mounted) {
